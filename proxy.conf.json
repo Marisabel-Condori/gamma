@@ -11,7 +11,7 @@
     }
   },
   "/vortex-codigos": {
-    "target": "https://qb41v4jz-8080.brs.devtunnels.ms",
+    "target": "https://wf67wjhs-8080.brs.devtunnels.ms",
     "secure": true,
     "changeOrigin": true,
     "headers": {
