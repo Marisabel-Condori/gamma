@@ -7,7 +7,7 @@
       "^/vortex-codigos-service": ""
     },
     "headers": {
-      "X-Tunnel-Skip-AntiPhishing-Page": "true"
+      "ngrok-skip-browser-warning": "true"
     }
   },
   "/vortex-codigos": {
