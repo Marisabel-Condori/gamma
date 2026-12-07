@@ -14,6 +14,10 @@ export interface EliminacionDiaResponse {
   eliminados: number;
 }
 
+export interface EliminacionMesResponse {
+  mes: string;
+}
+
 export type EstadoCarga = 'PROCESANDO' | 'COMPLETADA' | 'ERROR' | 'FALLIDA' | 'RECHAZADA' | 'CANCELADA';
 
 export interface CargaResponse {

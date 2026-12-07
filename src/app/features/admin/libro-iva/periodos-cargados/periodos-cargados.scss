@@ -32,7 +32,19 @@ ol {
   border-top: 1px solid var(--linea);
 }
 
+.fila {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 14px;
+}
+
+.fila:hover {
+  background: var(--marca-tenue);
+}
+
 .mes {
+  flex: 1;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -44,9 +56,6 @@ ol {
   text-align: left;
 }
 
-.mes:hover {
-  background: var(--marca-tenue);
-}
 
 .titulo {
   display: flex;

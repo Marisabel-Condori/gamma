@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, effect, inject, signal, untracked } from '@angular/core';
-import { Confirmar, GmIcono, Toast } from '../../../../shared/ui';
+import { Observable } from 'rxjs';
+import { Confirmar, GmBoton, GmIcono, Toast } from '../../../../shared/ui';
 import { mensajeError } from '../../../../shared/utils/errores';
 import { cantidad, monto } from '../../../../shared/utils/numeros';
 import { CargasService } from '../data/cargas.service';
@@ -20,7 +21,7 @@ interface DiasDelMes {
 /** Historial por mes: al abrir un mes muestra qué días tienen datos cargados. */
 @Component({
   selector: 'gm-periodos-cargados',
-  imports: [GmIcono],
+  imports: [GmIcono, GmBoton],
   templateUrl: './periodos-cargados.html',
   styleUrl: './periodos-cargados.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -73,28 +74,52 @@ export class GmPeriodosCargados {
     if (this.detalle()[mes]?.error) this.cargarDias(mes);
   }
 
-  async eliminarDia(dia: string): Promise<void> {
+  eliminarDia(dia: string): Promise<void> {
+    return this.eliminar(dia, {
+      titulo: 'Eliminar datos del día',
+      mensaje: `Se eliminarán todos los registros cargados del ${dia}. Esta acción no se puede deshacer.`,
+      peticion: () => this.cargas.eliminarDia(dia),
+      exito: (respuesta) => `Se eliminaron ${cantidad(respuesta.eliminados)} registros del ${respuesta.dia}.`,
+      error: `No se pudieron eliminar los datos del ${dia}.`,
+    });
+  }
+
+  eliminarMes(mes: string): Promise<void> {
+    const nombre = this.nombreMes(mes);
+    return this.eliminar(mes, {
+      titulo: 'Eliminar datos del mes',
+      mensaje: `Se eliminarán todos los registros cargados de ${nombre}. Esta acción no se puede deshacer.`,
+      peticion: () => this.cargas.eliminarMes(mes),
+      exito: () => `Se eliminaron los datos de ${nombre}.`,
+      error: `No se pudieron eliminar los datos de ${nombre}.`,
+    });
+  }
+
+  private async eliminar<T>(
+    clave: string,
+    opciones: { titulo: string; mensaje: string; peticion: () => Observable<T>; exito: (respuesta: T) => string; error: string },
+  ): Promise<void> {
     if (this.importacion.enCurso()) {
       this.toast.mostrar('Espera a que termine la importación en curso.');
       return;
     }
     const si = await this.confirmar.preguntar({
-      titulo: 'Eliminar datos del día',
-      mensaje: `Se eliminarán todos los registros cargados del ${dia}. Esta acción no se puede deshacer.`,
+      titulo: opciones.titulo,
+      mensaje: opciones.mensaje,
       aceptar: 'Eliminar',
       peligro: true,
     });
     if (!si) return;
-    this.eliminando.set(dia);
-    this.cargas.eliminarDia(dia).subscribe({
+    this.eliminando.set(clave);
+    opciones.peticion().subscribe({
       next: (respuesta) => {
         this.eliminando.set(null);
-        this.toast.mostrar(`Se eliminaron ${cantidad(respuesta.eliminados)} registros del ${respuesta.dia}.`);
+        this.toast.mostrar(opciones.exito(respuesta));
         this.recargar();
       },
       error: (error) => {
         this.eliminando.set(null);
-        this.toast.mostrar(mensajeError(error, `No se pudieron eliminar los datos del ${dia}.`));
+        this.toast.mostrar(mensajeError(error, opciones.error));
       },
     });
   }

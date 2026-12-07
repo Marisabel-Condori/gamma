@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, timeout } from 'rxjs';
 import { API_VORTEX_SERVICE_URL, TIEMPO_ESPERA_API } from '../../../../../environments/environment';
-import { CargaResponse, DiaCargadoResponse, EliminacionDiaResponse, ResumenMesResponse } from './libro-iva.model';
+import { CargaResponse, DiaCargadoResponse, EliminacionDiaResponse, EliminacionMesResponse, ResumenMesResponse } from './libro-iva.model';
 
 const URL = `${API_VORTEX_SERVICE_URL}/cargas`;
 
@@ -34,5 +34,9 @@ export class CargasService {
 
   eliminarDia(dia: string): Observable<EliminacionDiaResponse> {
     return this.http.delete<EliminacionDiaResponse>(`${URL}/dia/${dia}`);
+  }
+
+  eliminarMes(mes: string): Observable<EliminacionMesResponse> {
+    return this.http.delete<EliminacionMesResponse>(`${URL}/mes/${mes}`);
   }
 }

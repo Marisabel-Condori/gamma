@@ -9,19 +9,31 @@
     @for (resumen of meses(); track resumen.mes) {
       @let desplegado = abierto() === resumen.mes;
       <li>
-        <button type="button" class="mes" [attr.aria-expanded]="desplegado" (click)="alternar(resumen.mes)">
-          <gm-icono [nombre]="desplegado ? 'desplegar' : 'siguiente'" />
-          <span class="titulo">
-            <strong>{{ nombreMes(resumen.mes) }}</strong>
-            @if (detalle()[resumen.mes]; as estado) {
-              @if (!estado.cargando && !estado.error) {
-                <span class="tenue">{{ diasConDatos(estado.dias) }} de {{ estado.dias.length }} días con datos cargados</span>
+        <div class="fila">
+          <button type="button" class="mes" [attr.aria-expanded]="desplegado" (click)="alternar(resumen.mes)">
+            <gm-icono [nombre]="desplegado ? 'desplegar' : 'siguiente'" />
+            <span class="titulo">
+              <strong>{{ nombreMes(resumen.mes) }}</strong>
+              @if (detalle()[resumen.mes]; as estado) {
+                @if (!estado.cargando && !estado.error) {
+                  <span class="tenue">{{ diasConDatos(estado.dias) }} de {{ estado.dias.length }} días con datos cargados</span>
+                }
               }
-            }
-          </span>
-          <span class="dato"><span class="tenue">Registros</span> {{ cantidad(resumen.totalRegistros) }}</span>
-          <span class="dato"><span class="tenue">Importe</span> Bs {{ monto(resumen.importeTotal) }}</span>
-        </button>
+            </span>
+            <span class="dato"><span class="tenue">Registros</span> {{ cantidad(resumen.totalRegistros) }}</span>
+            <span class="dato"><span class="tenue">Importe</span> Bs {{ monto(resumen.importeTotal) }}</span>
+          </button>
+          <button
+            gmBoton="peligro"
+            chico
+            icono="eliminar"
+            type="button"
+            [disabled]="eliminando() !== null"
+            [attr.aria-label]="'Eliminar datos de ' + nombreMes(resumen.mes)"
+            [title]="'Eliminar datos de ' + nombreMes(resumen.mes)"
+            (click)="eliminarMes(resumen.mes)"
+          ></button>
+        </div>
 
         @if (desplegado) {
           <div class="dias">
