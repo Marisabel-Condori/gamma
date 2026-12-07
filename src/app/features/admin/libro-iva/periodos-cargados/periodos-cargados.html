@@ -1,0 +1,50 @@
+@if (cargando()) {
+  <p class="tenue">Cargando periodos…</p>
+} @else if (error()) {
+  <p class="malo">{{ error() }}</p>
+} @else if (!meses().length) {
+  <p class="tenue">Aún no se cargó ningún periodo.</p>
+} @else {
+  <ul class="meses">
+    @for (resumen of meses(); track resumen.mes) {
+      @let desplegado = abierto() === resumen.mes;
+      <li>
+        <button type="button" class="mes" [attr.aria-expanded]="desplegado" (click)="alternar(resumen.mes)">
+          <gm-icono [nombre]="desplegado ? 'desplegar' : 'siguiente'" />
+          <span class="titulo">
+            <strong>{{ nombreMes(resumen.mes) }}</strong>
+            @if (detalle()[resumen.mes]; as estado) {
+              @if (!estado.cargando && !estado.error) {
+                <span class="tenue">{{ diasConDatos(estado.dias) }} de {{ estado.dias.length }} días con datos cargados</span>
+              }
+            }
+          </span>
+          <span class="dato"><span class="tenue">Registros</span> {{ cantidad(resumen.totalRegistros) }}</span>
+          <span class="dato"><span class="tenue">Importe</span> Bs {{ monto(resumen.importeTotal) }}</span>
+        </button>
+
+        @if (desplegado) {
+          <div class="dias">
+            @if (detalle()[resumen.mes]; as estado) {
+              @if (estado.cargando) {
+                <p class="tenue">Cargando días…</p>
+              } @else if (estado.error) {
+                <p class="malo">{{ estado.error }}</p>
+              } @else {
+                <ol>
+                  @for (dia of estado.dias; track dia.dia) {
+                    <li
+                      [class.con-datos]="dia.datos === 'S'"
+                    >
+                      {{ numeroDia(dia.dia) }}
+                    </li>
+                  }
+                </ol>
+              }
+            }
+          </div>
+        }
+      </li>
+    }
+  </ul>
+}

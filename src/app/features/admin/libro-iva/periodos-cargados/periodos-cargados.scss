@@ -1,0 +1,99 @@
+@use '../../../../../styles/responsivo' as *;
+
+:host {
+  display: block;
+}
+
+.tenue {
+  color: var(--tinta-3);
+  font-size: var(--texto-sm);
+}
+
+.malo {
+  color: var(--peligro);
+  font-size: var(--texto-sm);
+}
+
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.meses {
+  overflow: hidden;
+  background: var(--superficie);
+  border: 1px solid var(--linea);
+  border-radius: var(--radio-lg);
+}
+
+.meses > li + li {
+  border-top: 1px solid var(--linea);
+}
+
+.mes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 20px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+
+.mes:hover {
+  background: var(--marca-tenue);
+}
+
+.titulo {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  min-width: 140px;
+}
+
+.dato {
+  font-variant-numeric: tabular-nums;
+}
+
+.dias {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 4px 8px 14px 35px;
+}
+
+.dias ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.dias ol li {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--linea-fuerte);
+  border-radius: var(--radio-sm);
+  font-size: var(--texto-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.dias ol li.con-datos {
+  border-color: transparent;
+  background: var(--exito-suave);
+  color: var(--exito);
+  font-weight: var(--peso-semi);
+}
+
+@media (max-width: $movil) {
+  .dias {
+    padding: 4px 4px 4px 6px;
+  }
+}

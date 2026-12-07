@@ -1,7 +1,12 @@
-export interface PeriodoLibroIvaResponse {
-  periodo: string;
-  cantidad: number;
-  monto: number;
+export interface ResumenMesResponse {
+  mes: string;
+  totalRegistros: number;
+  importeTotal: number;
+}
+
+export interface DiaCargadoResponse {
+  dia: string;
+  datos: 'S' | 'N';
 }
 
 export type EstadoCarga = 'PROCESANDO' | 'COMPLETADA' | 'ERROR' | 'FALLIDA' | 'RECHAZADA' | 'CANCELADA';

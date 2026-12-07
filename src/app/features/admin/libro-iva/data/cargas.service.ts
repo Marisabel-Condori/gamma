@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, timeout } from 'rxjs';
 import { API_VORTEX_SERVICE_URL, TIEMPO_ESPERA_API } from '../../../../../environments/environment';
-import { CargaResponse } from './libro-iva.model';
+import { CargaResponse, DiaCargadoResponse, ResumenMesResponse } from './libro-iva.model';
 
 const URL = `${API_VORTEX_SERVICE_URL}/cargas`;
 
@@ -22,5 +22,13 @@ export class CargasService {
 
   errores(id: number): Observable<string[]> {
     return this.http.get<string[]>(`${URL}/${id}/errores`).pipe(timeout(TIEMPO_ESPERA_API));
+  }
+
+  resumen(): Observable<ResumenMesResponse[]> {
+    return this.http.get<ResumenMesResponse[]>(`${URL}/resumen`).pipe(timeout(TIEMPO_ESPERA_API));
+  }
+
+  resumenMes(mes: string): Observable<DiaCargadoResponse[]> {
+    return this.http.get<DiaCargadoResponse[]>(`${URL}/resumen/${mes}`).pipe(timeout(TIEMPO_ESPERA_API));
   }
 }
