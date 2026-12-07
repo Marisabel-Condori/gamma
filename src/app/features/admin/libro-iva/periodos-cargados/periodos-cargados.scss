@@ -74,7 +74,7 @@ ol {
   gap: 6px;
 }
 
-.dias ol li {
+.dia {
   display: grid;
   place-items: center;
   width: 34px;
@@ -85,11 +85,26 @@ ol {
   font-variant-numeric: tabular-nums;
 }
 
-.dias ol li.con-datos {
+.con-datos {
   border-color: transparent;
   background: var(--exito-suave);
   color: var(--exito);
   font-weight: var(--peso-semi);
+}
+
+.con-datos:hover:not(:disabled) {
+  background: var(--peligro-suave);
+  color: var(--peligro);
+}
+
+.con-datos:disabled {
+  opacity: 0.5;
+}
+
+.con-datos.eliminando {
+  opacity: 1;
+  background: var(--peligro-suave);
+  color: var(--peligro);
 }
 
 @media (max-width: $movil) {

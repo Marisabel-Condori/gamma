@@ -31,12 +31,24 @@
               } @else if (estado.error) {
                 <p class="malo">{{ estado.error }}</p>
               } @else {
+                <p class="tenue">Selecciona un día en verde para eliminar sus datos.</p>
                 <ol>
                   @for (dia of estado.dias; track dia.dia) {
-                    <li
-                      [class.con-datos]="dia.datos === 'S'"
-                    >
-                      {{ numeroDia(dia.dia) }}
+                    <li>
+                      @if (dia.datos === 'S') {
+                        <button
+                          type="button"
+                          class="dia con-datos"
+                          [class.eliminando]="eliminando() === dia.dia"
+                          [disabled]="eliminando() !== null"
+                          [title]="dia.dia + ': eliminar sus datos'"
+                          (click)="eliminarDia(dia.dia)"
+                        >
+                          {{ numeroDia(dia.dia) }}
+                        </button>
+                      } @else {
+                        <span class="dia" [title]="dia.dia + ': sin datos'">{{ numeroDia(dia.dia) }}</span>
+                      }
                     </li>
                   }
                 </ol>

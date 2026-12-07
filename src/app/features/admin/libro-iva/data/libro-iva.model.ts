@@ -9,6 +9,11 @@ export interface DiaCargadoResponse {
   datos: 'S' | 'N';
 }
 
+export interface EliminacionDiaResponse {
+  dia: string;
+  eliminados: number;
+}
+
 export type EstadoCarga = 'PROCESANDO' | 'COMPLETADA' | 'ERROR' | 'FALLIDA' | 'RECHAZADA' | 'CANCELADA';
 
 export interface CargaResponse {

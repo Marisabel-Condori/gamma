@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, effect, inject, signal, untracked } from '@angular/core';
-import { GmIcono } from '../../../../shared/ui';
+import { Confirmar, GmIcono, Toast } from '../../../../shared/ui';
 import { mensajeError } from '../../../../shared/utils/errores';
 import { cantidad, monto } from '../../../../shared/utils/numeros';
 import { CargasService } from '../data/cargas.service';
@@ -28,19 +28,21 @@ interface DiasDelMes {
 export class GmPeriodosCargados {
   private readonly cargas = inject(CargasService);
   private readonly importacion = inject(ImportacionService);
+  private readonly confirmar = inject(Confirmar);
+  private readonly toast = inject(Toast);
 
   readonly meses = signal<ResumenMesResponse[]>([]);
   readonly cargando = signal(true);
   readonly error = signal<string | null>(null);
   readonly abierto = signal<string | null>(null);
   readonly detalle = signal<Record<string, DiasDelMes>>({});
+  readonly eliminando = signal<string | null>(null);
 
   readonly cantidad = cantidad;
   readonly monto = monto;
 
   constructor() {
     this.recargar();
-    // Al terminar una importación cambian los totales y los días cargados.
     let faseAnterior = this.importacion.fase();
     effect(() => {
       const fase = this.importacion.fase();
@@ -69,6 +71,32 @@ export class GmPeriodosCargados {
     }
     this.abierto.set(mes);
     if (this.detalle()[mes]?.error) this.cargarDias(mes);
+  }
+
+  async eliminarDia(dia: string): Promise<void> {
+    if (this.importacion.enCurso()) {
+      this.toast.mostrar('Espera a que termine la importación en curso.');
+      return;
+    }
+    const si = await this.confirmar.preguntar({
+      titulo: 'Eliminar datos del día',
+      mensaje: `Se eliminarán todos los registros cargados del ${dia}. Esta acción no se puede deshacer.`,
+      aceptar: 'Eliminar',
+      peligro: true,
+    });
+    if (!si) return;
+    this.eliminando.set(dia);
+    this.cargas.eliminarDia(dia).subscribe({
+      next: (respuesta) => {
+        this.eliminando.set(null);
+        this.toast.mostrar(`Se eliminaron ${cantidad(respuesta.eliminados)} registros del ${respuesta.dia}.`);
+        this.recargar();
+      },
+      error: (error) => {
+        this.eliminando.set(null);
+        this.toast.mostrar(mensajeError(error, `No se pudieron eliminar los datos del ${dia}.`));
+      },
+    });
   }
 
   recargar(): void {
