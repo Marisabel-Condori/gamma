@@ -1,19 +1,100 @@
 <gm-encabezado titulo="Libro de ventas IVA" tituloMovil="Libro IVA" [rutanavegacion]="rutanavegacion" />
 
 <section
-  class="carga"
+  class="tarjeta"
   [class.arrastrando]="arrastrando()"
   (dragover)="arrastrar($event)"
   (dragleave)="salirArrastre($event)"
   (drop)="soltar($event)"
 >
-  <div>
-    <h3>Cargar libro de ventas SIAT</h3>
-    <p>Arrastra aquí el archivo .csv del periodo o elígelo con el botón.</p>
-  </div>
-  <input #archivo type="file" accept=".csv,text/csv" hidden (change)="elegirArchivo($event)" />
-  <button gmBoton="primario" type="button" icono="subir" etiqueta="Cargar CSV" (click)="archivo.click()"></button>
+  <header class="cabecera">
+    <div>
+      <h3>Libro de ventas SIAT</h3>
+      <p class="tenue">Arrastra aqui el archivo ZIP o eligelo con el boton</p>
+    </div>
+    <input #selector type="file" accept=".zip,application/zip" hidden (change)="elegirArchivo($event)" />
+    <button
+      gmBoton="primario"
+      type="button"
+      icono="subir"
+      etiqueta="Elegir ZIP"
+      [disabled]="importacion.enCurso()"
+      (click)="selector.click()"
+    ></button>
+  </header>
+
+  @if (importacion.archivo(); as elegido) {
+    <div class="detalle">
+      <div class="archivo">
+        <gm-icono nombre="zip" />
+        <div class="nombre">
+          <strong [title]="elegido.nombre">{{ elegido.nombre }}</strong>
+          <span class="tenue">{{ elegido.tamano }}</span>
+        </div>
+        <gm-estado-carga [fase]="importacion.fase()" />
+      </div>
+
+      @if (importacion.fase() === 'lista') {
+        <div class="acciones">
+          <p class="tenue">Revisa que sea el archivo correcto antes de comenzar.</p>
+          <button gmBoton="neutro" type="button" etiqueta="Quitar" (click)="importacion.quitar()"></button>
+          <button gmBoton="primario" type="button" icono="subir" etiqueta="Enviar archivo" (click)="importacion.comenzar()"></button>
+        </div>
+      }
+
+      @if (importacion.subiendo()) {
+        <gm-progreso etiqueta="Subiendo archivo…" [indeterminado]="true" />
+      } @else if (importacion.carga(); as c) {
+        <gm-progreso
+          etiqueta="Avance de importación"
+          [valor]="c.porcentajeAvance"
+          [tono]="tono()"
+        />
+      }
+
+      @if (importacion.carga(); as c) {
+        <dl class="numeros">
+          <div>
+            <dt>Procesados</dt>
+            <dd>{{ cantidad(c.procesados) }} <span class="tenue">/ {{ cantidad(c.totalRegistros) }}</span></dd>
+          </div>
+          <div>
+            <dt>Insertados</dt>
+            <dd>{{ cantidad(c.insertados) }}</dd>
+          </div>
+          <div>
+            <dt>Rechazados</dt>
+            <dd [class.malo]="c.rechazados">{{ cantidad(c.rechazados) }}</dd>
+          </div>
+          <div>
+            <dt>Incompletos</dt>
+            <dd [class.malo]="c.incompletos">{{ cantidad(c.incompletos) }}</dd>
+          </div>
+        </dl>
+      }
+
+      @if (importacion.errorImportacion(); as mensaje) {
+        <p class="mensaje malo"><gm-icono nombre="error" /> {{ mensaje }}</p>
+      } @else if (importacion.errorConexion(); as mensaje) {
+        <p class="mensaje"><gm-icono nombre="sincronizar" /> {{ mensaje }} Reintentando…</p>
+      }
+    </div>
+  } @else {
+    <div class="zona tenue">
+      <gm-icono nombre="soltar" />
+      Arrastra aquí el archivo del periodo (.zip)
+    </div>
+  }
 </section>
 
-<h3>Periodos cargados</h3>
-<gm-tabla [datos]="periodos()" [columnas]="columnas" clave="periodo" vacio="Aún no se cargó ningún periodo." />
+@if (importacion.errores().length) {
+  <section class="bloque">
+    <h3>Filas rechazadas ({{ cantidad(importacion.errores().length) }})</h3>
+    <pre class="filas">{{ importacion.errores().join('\n') }}</pre>
+  </section>
+}
+
+<section class="bloque">
+  <h3>Periodos cargados</h3>
+  <gm-tabla [datos]="periodos()" [columnas]="columnas" clave="periodo" vacio="Aún no se cargó ningún periodo." />
+</section>

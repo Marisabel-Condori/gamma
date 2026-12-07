@@ -1,6 +1,18 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { GmBoton, GmColumna, GmEncabezado, GmRutaNavegacion, GmTabla, Toast } from '../../../shared/ui';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  GmBoton,
+  GmColumna,
+  GmEncabezado,
+  GmEstadoCarga,
+  GmIcono,
+  GmProgreso,
+  GmRutaNavegacion,
+  GmTabla,
+  GmTonoProgreso,
+  Toast,
+} from '../../../shared/ui';
 import { cantidad, monto } from '../../../shared/utils/numeros';
+import { ImportacionService } from './data/importacion.service';
 import { PeriodoLibroIvaResponse } from './data/libro-iva.model';
 
 const COLUMNAS: GmColumna<PeriodoLibroIvaResponse>[] = [
@@ -18,11 +30,9 @@ const EJEMPLO: PeriodoLibroIvaResponse[] = [
   { periodo: '2026-05', cantidad: 14652542, monto: 313757267.98 },
 ];
 
-const MEGABYTE = 1024 * 1024;
-
 @Component({
   selector: 'gm-libro-iva-page',
-  imports: [GmEncabezado, GmBoton, GmTabla],
+  imports: [GmEncabezado, GmBoton, GmIcono, GmTabla, GmEstadoCarga, GmProgreso],
   templateUrl: './libro-iva.page.html',
   styleUrl: './libro-iva.page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -30,23 +40,29 @@ const MEGABYTE = 1024 * 1024;
 })
 export class LibroIvaPage {
   private readonly toast = inject(Toast);
+  readonly importacion = inject(ImportacionService);
 
   readonly columnas = COLUMNAS;
   readonly rutanavegacion: GmRutaNavegacion[] = [{ etiqueta: 'Admin' }, { etiqueta: 'Libro IVA' }];
 
   readonly periodos = signal<PeriodoLibroIvaResponse[]>(EJEMPLO);
   readonly arrastrando = signal(false);
+  readonly cantidad = cantidad;
+  readonly tono = computed<GmTonoProgreso>(() => {
+    const fase = this.importacion.fase();
+    return fase === 'completada' ? 'exito' : fase === 'error' ? 'peligro' : 'marca';
+  });
 
   elegirArchivo(event: Event): void {
     const input = event.target as HTMLInputElement;
     const archivo = input.files?.[0];
     input.value = '';
-    if (archivo) this.cargar(archivo);
+    if (archivo) this.preparar(archivo);
   }
 
   arrastrar(event: DragEvent): void {
     event.preventDefault();
-    this.arrastrando.set(true);
+    if (!this.importacion.enCurso()) this.arrastrando.set(true);
   }
 
   salirArrastre(event: DragEvent): void {
@@ -58,14 +74,11 @@ export class LibroIvaPage {
     event.preventDefault();
     this.arrastrando.set(false);
     const archivo = event.dataTransfer?.files[0];
-    if (archivo) this.cargar(archivo);
+    if (archivo) this.preparar(archivo);
   }
 
-  private cargar(archivo: File): void {
-    if (!archivo.name.toLowerCase().endsWith('.csv')) {
-      this.toast.mostrar('El archivo debe ser .csv.');
-      return;
-    }
-    this.toast.mostrar(`Pendiente cargar ${archivo.name} (${(archivo.size / MEGABYTE).toFixed(1)} MB).`);
+  private preparar(archivo: File): void {
+    const problema = this.importacion.preparar(archivo);
+    if (problema) this.toast.mostrar(problema);
   }
 }
