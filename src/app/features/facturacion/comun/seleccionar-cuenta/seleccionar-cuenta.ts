@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { GmBoton, GmColumna, GmModal, GmTabla } from '../../../../shared/ui';
-import { CuentaCliente } from '../../../../core/models/cliente.model';
+import { CliCuenta } from '../../data/busqueda.model';
 
-const COLUMNAS: GmColumna<CuentaCliente>[] = [
-  { id: 'codigoCliente', titulo: 'CLIENTE', sinSalto: true, etiquetaMovil: 'Cliente' },
-  { id: 'codigoCuenta', titulo: 'CUENTA', destacar: true, sinSalto: true, movil: 'titulo' },
-  { id: 'razonSocial', titulo: 'RAZÓN SOCIAL', recortar: true, movil: 'subtitulo' },
+const COLUMNAS: GmColumna<CliCuenta>[] = [
+  { id: 'cliente', titulo: 'CLIENTE', sinSalto: true, etiquetaMovil: 'Cliente' },
+  { id: 'cuenta', titulo: 'CUENTA', destacar: true, sinSalto: true, etiquetaMovil: 'Cuenta' },
+  { id: 'razonSocial', titulo: 'RAZÓN SOCIAL', recortar: true, etiquetaMovil: 'Razon social' },
   { id: 'numeroDocumento', titulo: 'NÚMERO DOCUMENTO', sinSalto: true, etiquetaMovil: 'Documento' },
   {
     id: 'complemento',
@@ -16,9 +16,6 @@ const COLUMNAS: GmColumna<CuentaCliente>[] = [
   { id: 'tipoDocumento', titulo: 'TIPO DOCUMENTO', movil: 'esquina' },
 ];
 
-/**  Modal para elegir una cuenta cuando la búsqueda devuelve varios resultados.
- *   <gm-seleccionar-cuenta [cuentas]="cuentas" (seleccionar)="elegir($event)" (cerrar)="..." />
- */
 @Component({
   selector: 'gm-seleccionar-cuenta',
   imports: [GmModal, GmTabla, GmBoton],
@@ -55,8 +52,8 @@ const COLUMNAS: GmColumna<CuentaCliente>[] = [
   `,
 })
 export class GmSeleccionarCuenta {
-  readonly cuentas = input.required<readonly CuentaCliente[]>();
-  readonly seleccionar = output<CuentaCliente>();
+  readonly cuentas = input.required<readonly CliCuenta[]>();
+  readonly seleccionar = output<CliCuenta>();
   readonly cerrar = output<void>();
 
   protected readonly columnas = COLUMNAS;

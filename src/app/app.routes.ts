@@ -21,11 +21,7 @@ export const routes: Routes = [
     component: LayoutPrincipal,
     canActivateChild: [authGuard],
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'inicio' },
-      {
-        path: 'inicio',
-        loadComponent: () => import('./features/inicio/inicio.page').then((m) => m.InicioPage),
-      },
+      { path: '', pathMatch: 'full', redirectTo: 'sistemas-facturadores' },
       {
         path: 'sistemas-facturadores',
         canActivate: [moduloGuard('SISTEMAS FACTURADORES')],
