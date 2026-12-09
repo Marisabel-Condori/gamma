@@ -1,8 +1,9 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { ResolveFn } from '@angular/router';
 import { Observable, firstValueFrom, timeout } from 'rxjs';
 import { API_GAMMA_URL, TIEMPO_ESPERA_API } from '../../../../environments/environment';
+import { AuthService } from '../../../core/auth/auth.service';
 import { GammaRespuesta } from '../../../core/models/gamma-respuesta.model';
 import {
   SistemaFacturadorResponse,
@@ -13,13 +14,15 @@ import {
 @Injectable({ providedIn: 'root' })
 export class SistemasService {
   private readonly http = inject(HttpClient);
+  private readonly auth = inject(AuthService);
 
   private readonly lista = signal<SistemaResponse[]>([]);
   private readonly estadoCargando = signal(false);
   private readonly estadoError = signal<string | null>(null);
   private peticion: Promise<void> | null = null;
 
-  readonly sistemas = this.lista.asReadonly();
+  /** Solo los sistemas a los que el usuario tiene acceso. */
+  readonly sistemas = computed(() => this.lista().filter((s) => this.auth.sistemasPermitidos().has(s.idSistema)));
   readonly cargando = this.estadoCargando.asReadonly();
   readonly error = this.estadoError.asReadonly();
 

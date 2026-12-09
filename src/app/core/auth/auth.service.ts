@@ -2,9 +2,11 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Observable, catchError, map, of, switchMap, tap, throwError, timeout } from 'rxjs';
 import { API_GAMMA_URL, TIEMPO_ESPERA_API } from '../../../environments/environment';
+import { AccesoResponse, Modulo } from './accesos.model';
 
 const CLAVE_TOKEN = 'gamma.auth.token';
 const CLAVE_PERFIL = 'gamma.auth.perfil';
+const CLAVE_ACCESOS = 'gamma.auth.accesos';
 const SESION_POR_COOKIE = 'cookie-session';
 
 export interface PerfilUsuario {
@@ -24,6 +26,7 @@ interface RespuestaLogin {
   areaTrabajo?: string;
   empleado?: Partial<PerfilUsuario>;
   empleadoRes?: Partial<PerfilUsuario>;
+  accesos?: AccesoResponse[];
   responseBody?: RespuestaLogin;
 }
 
@@ -38,6 +41,23 @@ export class AuthService {
   readonly perfil = this.perfilActual.asReadonly();
   readonly iniciales = computed(() => calcularIniciales(this.perfilActual().nombreApellido));
 
+  private readonly accesos = signal<AccesoResponse[]>(leerAccesos());
+
+  readonly modulos = computed(
+    () => new Set(this.accesos().filter((a) => a.origen === 'MODULOS').map((a) => normalizar(a.descripcion))),
+  );
+
+  /** Ids de los sistemas facturadores permitidos. Solo cuentan si tiene el módulo SISTEMAS FACTURADORES. */
+  readonly sistemasPermitidos = computed(() =>
+    this.modulos().has('SISTEMAS FACTURADORES')
+      ? new Set(this.accesos().filter((a) => a.origen === 'SISTEMAS_FACTURADORES').map((a) => a.id))
+      : new Set<number>(),
+  );
+
+  puede(modulo: Modulo): boolean {
+    return this.modulos().has(modulo);
+  }
+
   estaAutenticado(): boolean {
     return Boolean(sessionStorage.getItem(CLAVE_TOKEN));
   }
@@ -49,6 +69,7 @@ export class AuthService {
       switchMap((respuesta) => {
         const cuerpo = respuesta?.responseBody ?? respuesta;
         const token = respuesta?.accessToken ?? respuesta?.token ?? respuesta?.tokenCookie ?? cuerpo?.accessToken ?? cuerpo?.token;
+        this.guardarAccesos(cuerpo?.accesos ?? []);
 
         if (token) {
           sessionStorage.setItem(CLAVE_TOKEN, token);
@@ -98,10 +119,17 @@ export class AuthService {
     this.perfilActual.set(perfil);
   }
 
+  private guardarAccesos(accesos: AccesoResponse[]): void {
+    sessionStorage.setItem(CLAVE_ACCESOS, JSON.stringify(accesos));
+    this.accesos.set(accesos);
+  }
+
   private limpiarSesion(): void {
     sessionStorage.removeItem(CLAVE_TOKEN);
     sessionStorage.removeItem(CLAVE_PERFIL);
+    sessionStorage.removeItem(CLAVE_ACCESOS);
     this.perfilActual.set(PERFIL_VACIO);
+    this.accesos.set([]);
   }
 }
 
@@ -116,9 +144,21 @@ function leerPerfil(): PerfilUsuario {
       };
     }
   } catch {
-    // Perfil dañado: se usa el genérico.
   }
   return PERFIL_VACIO;
+}
+
+function leerAccesos(): AccesoResponse[] {
+  try {
+    const guardados = JSON.parse(sessionStorage.getItem(CLAVE_ACCESOS) ?? '[]');
+    return Array.isArray(guardados) ? guardados : [];
+  } catch {
+    return [];
+  }
+}
+
+function normalizar(valor: string): string {
+  return valor.trim().toUpperCase();
 }
 
 function calcularIniciales(nombre: string): string {

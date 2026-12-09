@@ -12,6 +12,7 @@ import {
 } from '@angular/router';
 import { filter } from 'rxjs';
 import { GmConfirmar, GmIcono, GmToast, Pantalla } from '../../../shared/ui';
+import { Modulo } from '../../auth/accesos.model';
 import { AuthService } from '../../auth/auth.service';
 
 const POSICIONES_MENU: ConnectedPosition[] = [
@@ -60,6 +61,7 @@ export class LayoutPrincipal {
 
   readonly perfil = this.auth.perfil;
   readonly iniciales = this.auth.iniciales;
+  readonly puede = (modulo: Modulo) => this.auth.puede(modulo);
 
   abrirCerrarPerfil(): void {
     this.menuAbierto.set(false);

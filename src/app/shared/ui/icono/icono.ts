@@ -13,7 +13,6 @@ const ICONOS = {
   siguiente: 'chevron_right',
   vacio: 'search_off',
   menu: 'menu',
-  inicio: 'home',
   sistemas: 'account_balance',
   servicios: 'apps',
   tienda: 'store',

@@ -18,202 +18,214 @@
       <gm-icono nombre="volver" />
       Volver
     </button>
-    <a routerLink="/inicio" routerLinkActive="activo" (click)="cerrar()">
-      <gm-icono nombre="inicio" />
-      Inicio
-    </a>
-    <a routerLink="/sistemas-facturadores" routerLinkActive="activo" (click)="cerrar()">
-      <gm-icono nombre="sistemas" />
-      Sistemas Facturadores
-    </a>
-    <a routerLink="/puntos-de-venta" routerLinkActive="activo" (click)="cerrar()">
-      <gm-icono nombre="servicios" />
-      Puntos de venta
-    </a>
+    @if (puede('SISTEMAS FACTURADORES')) {
+      <a routerLink="/sistemas-facturadores" routerLinkActive="activo" (click)="cerrar()">
+        <gm-icono nombre="sistemas" />
+        Sistemas Facturadores
+      </a>
+    }
+    @if (puede('PUNTOS DE VENTA')) {
+      <a routerLink="/puntos-de-venta" routerLinkActive="activo" (click)="cerrar()">
+        <gm-icono nombre="servicios" />
+        Puntos de venta
+      </a>
+    }
     @if (esMovil()) {
-      <span class="grupo" [class.activo]="enVistas()">
-        <gm-icono nombre="vistas" />
-        Vistas
-      </span>
-      <a
-        class="subitem"
-        routerLink="/vistas/conciliacion-siat"
-        routerLinkActive="activo"
-        (click)="cerrar()"
-      >
-        <gm-icono nombre="conciliarSiat" />
-        Conciliación SIAT
-      </a>
-      <a
-        class="subitem"
-        routerLink="/vistas/conciliar-prepago"
-        routerLinkActive="activo"
-        (click)="cerrar()"
-      >
-        <gm-icono nombre="conciliar" />
-        Conciliar prepago
-      </a>
-      <a
-        class="subitem"
-        routerLink="/vistas/conciliar-postpago"
-        routerLinkActive="activo"
-        (click)="cerrar()"
-      >
-        <gm-icono nombre="conciliar" />
-        Conciliar postpago
-      </a>
-      <span class="grupo" [class.activo]="enAdmin()">
-        <gm-icono nombre="admin" />
-        Admin
-      </span>
-      <a
-        class="subitem"
-        routerLink="/admin/buscar-factura"
-        routerLinkActive="activo"
-        (click)="cerrar()"
-      >
-        <gm-icono nombre="factura" />
-        Buscar factura
-      </a>
-      <a class="subitem" routerLink="/admin/libro-iva" routerLinkActive="activo" (click)="cerrar()">
-        <gm-icono nombre="libro" />
-        Libro IVA
-      </a>
-      <span class="grupo" [class.activo]="enFacturacion()">
-        <gm-icono nombre="factura" />
-        Facturación a demanda
-      </span>
-      <a
-        class="subitem"
-        routerLink="/facturacion/impuestos"
-        routerLinkActive="activo"
-        (click)="cerrar()"
-      >
-        <gm-icono nombre="impuestos" />
-        Facturación Impuestos
-      </a>
-      <a
-        class="subitem"
-        routerLink="/facturacion/publicidad"
-        routerLinkActive="activo"
-        (click)="cerrar()"
-      >
-        <gm-icono nombre="publicidad" />
-        Factura Publicidad
-      </a>
-      <a
-        class="subitem"
-        routerLink="/facturacion/alquiler"
-        routerLinkActive="activo"
-        (click)="cerrar()"
-      >
-        <gm-icono nombre="alquiler" />
-        Factura Alquiler
-      </a>
-      <a
-        class="subitem"
-        routerLink="/facturacion/telecomunicaciones"
-        routerLinkActive="activo"
-        (click)="cerrar()"
-      >
-        <gm-icono nombre="telecomunicaciones" />
-        Factura Telecom
-      </a>
-      <a
-        class="subitem"
-        routerLink="/facturacion/compra-venta"
-        routerLinkActive="activo"
-        (click)="cerrar()"
-      >
-        <gm-icono nombre="comprayventa" />
-        Factura Compra y Venta
-      </a>
+      @if (puede('VISTAS')) {
+        <span class="grupo" [class.activo]="enVistas()">
+          <gm-icono nombre="vistas" />
+          Vistas
+        </span>
+        <a
+          class="subitem"
+          routerLink="/vistas/conciliacion-siat"
+          routerLinkActive="activo"
+          (click)="cerrar()"
+        >
+          <gm-icono nombre="conciliarSiat" />
+          Conciliación SIAT
+        </a>
+        <a
+          class="subitem"
+          routerLink="/vistas/conciliar-prepago"
+          routerLinkActive="activo"
+          (click)="cerrar()"
+        >
+          <gm-icono nombre="conciliar" />
+          Conciliar prepago
+        </a>
+        <a
+          class="subitem"
+          routerLink="/vistas/conciliar-postpago"
+          routerLinkActive="activo"
+          (click)="cerrar()"
+        >
+          <gm-icono nombre="conciliar" />
+          Conciliar postpago
+        </a>
+      }
+      @if (puede('ADMIN')) {
+        <span class="grupo" [class.activo]="enAdmin()">
+          <gm-icono nombre="admin" />
+          Admin
+        </span>
+        <a
+          class="subitem"
+          routerLink="/admin/buscar-factura"
+          routerLinkActive="activo"
+          (click)="cerrar()"
+        >
+          <gm-icono nombre="factura" />
+          Buscar factura
+        </a>
+        <a class="subitem" routerLink="/admin/libro-iva" routerLinkActive="activo" (click)="cerrar()">
+          <gm-icono nombre="libro" />
+          Libro IVA
+        </a>
+      }
+      @if (puede('FACTURACION A DEMANDA')) {
+        <span class="grupo" [class.activo]="enFacturacion()">
+          <gm-icono nombre="factura" />
+          Facturación a demanda
+        </span>
+        <a
+          class="subitem"
+          routerLink="/facturacion/impuestos"
+          routerLinkActive="activo"
+          (click)="cerrar()"
+        >
+          <gm-icono nombre="impuestos" />
+          Facturación Impuestos
+        </a>
+        <a
+          class="subitem"
+          routerLink="/facturacion/publicidad"
+          routerLinkActive="activo"
+          (click)="cerrar()"
+        >
+          <gm-icono nombre="publicidad" />
+          Factura Publicidad
+        </a>
+        <a
+          class="subitem"
+          routerLink="/facturacion/alquiler"
+          routerLinkActive="activo"
+          (click)="cerrar()"
+        >
+          <gm-icono nombre="alquiler" />
+          Factura Alquiler
+        </a>
+        <a
+          class="subitem"
+          routerLink="/facturacion/telecomunicaciones"
+          routerLinkActive="activo"
+          (click)="cerrar()"
+        >
+          <gm-icono nombre="telecomunicaciones" />
+          Factura Telecom
+        </a>
+        <a
+          class="subitem"
+          routerLink="/facturacion/compra-venta"
+          routerLinkActive="activo"
+          (click)="cerrar()"
+        >
+          <gm-icono nombre="comprayventa" />
+          Factura Compra y Venta
+        </a>
+      }
     } @else {
-      <button
-        type="button"
-        class="desplegable"
-        [class.activo]="enVistas()"
-        [cdkMenuTriggerFor]="menuVistas"
-        [cdkMenuPosition]="posicionesMenu"
-      >
-        <gm-icono nombre="vistas" />
-        Vistas
-        <gm-icono nombre="desplegar" />
-      </button>
-      <ng-template #menuVistas>
-        <div class="submenu" cdkMenu>
-          <a cdkMenuItem routerLink="/vistas/conciliacion-siat" routerLinkActive="activo">
-            <gm-icono nombre="conciliarSiat" />
-            Conciliación SIAT
-          </a>
-          <a cdkMenuItem routerLink="/vistas/conciliar-prepago" routerLinkActive="activo">
-            <gm-icono nombre="conciliar" />
-            Conciliar prepago
-          </a>
-          <a cdkMenuItem routerLink="/vistas/conciliar-postpago" routerLinkActive="activo">
-            <gm-icono nombre="conciliar" />
-            Conciliar postpago
-          </a>
-        </div>
-      </ng-template>
-      <button
-        type="button"
-        class="desplegable"
-        [class.activo]="enAdmin()"
-        [cdkMenuTriggerFor]="menuAdmin"
-        [cdkMenuPosition]="posicionesMenu"
-      >
-        <gm-icono nombre="admin" />
-        Admin
-        <gm-icono nombre="desplegar" />
-      </button>
-      <ng-template #menuAdmin>
-        <div class="submenu" cdkMenu>
-          <a cdkMenuItem routerLink="/admin/buscar-factura" routerLinkActive="activo">
-            <gm-icono nombre="factura" />
-            Buscar factura
-          </a>
-          <a cdkMenuItem routerLink="/admin/libro-iva" routerLinkActive="activo">
-            <gm-icono nombre="libro" />
-            Libro IVA
-          </a>
-        </div>
-      </ng-template>
-      <button
-        type="button"
-        class="desplegable"
-        [class.activo]="enFacturacion()"
-        [cdkMenuTriggerFor]="menuFacturacion"
-        [cdkMenuPosition]="posicionesMenu"
-      >
-        <gm-icono nombre="factura" />
-        Facturación a demanda
-        <gm-icono nombre="desplegar" />
-      </button>
-      <ng-template #menuFacturacion>
-        <div class="submenu" cdkMenu>
-          <a cdkMenuItem routerLink="/facturacion/impuestos" routerLinkActive="activo">
-            <gm-icono nombre="impuestos" />
-            Facturación Impuestos
-          </a>
-          <a cdkMenuItem routerLink="/facturacion/publicidad" routerLinkActive="activo">
-            <gm-icono nombre="publicidad" />
-            Factura Publicidad
-          </a>
-          <a cdkMenuItem routerLink="/facturacion/alquiler" routerLinkActive="activo">
-            <gm-icono nombre="alquiler" />
-            Factura Alquiler
-          </a>
-          <a cdkMenuItem routerLink="/facturacion/telecomunicaciones" routerLinkActive="activo">
-            <gm-icono nombre="telecomunicaciones" />
-            Factura Telecomunicaciones
-          </a>
-          <a cdkMenuItem routerLink="/facturacion/compra-venta" routerLinkActive="activo">
-            <gm-icono nombre="comprayventa" />
-            Factura Compra y Venta
-          </a>
-        </div>
-      </ng-template>
+      @if (puede('VISTAS')) {
+        <button
+          type="button"
+          class="desplegable"
+          [class.activo]="enVistas()"
+          [cdkMenuTriggerFor]="menuVistas"
+          [cdkMenuPosition]="posicionesMenu"
+        >
+          <gm-icono nombre="vistas" />
+          Vistas
+          <gm-icono nombre="desplegar" />
+        </button>
+        <ng-template #menuVistas>
+          <div class="submenu" cdkMenu>
+            <a cdkMenuItem routerLink="/vistas/conciliacion-siat" routerLinkActive="activo">
+              <gm-icono nombre="conciliarSiat" />
+              Conciliación SIAT
+            </a>
+            <a cdkMenuItem routerLink="/vistas/conciliar-prepago" routerLinkActive="activo">
+              <gm-icono nombre="conciliar" />
+              Conciliar prepago
+            </a>
+            <a cdkMenuItem routerLink="/vistas/conciliar-postpago" routerLinkActive="activo">
+              <gm-icono nombre="conciliar" />
+              Conciliar postpago
+            </a>
+          </div>
+        </ng-template>
+      }
+      @if (puede('ADMIN')) {
+        <button
+          type="button"
+          class="desplegable"
+          [class.activo]="enAdmin()"
+          [cdkMenuTriggerFor]="menuAdmin"
+          [cdkMenuPosition]="posicionesMenu"
+        >
+          <gm-icono nombre="admin" />
+          Admin
+          <gm-icono nombre="desplegar" />
+        </button>
+        <ng-template #menuAdmin>
+          <div class="submenu" cdkMenu>
+            <a cdkMenuItem routerLink="/admin/buscar-factura" routerLinkActive="activo">
+              <gm-icono nombre="factura" />
+              Buscar factura
+            </a>
+            <a cdkMenuItem routerLink="/admin/libro-iva" routerLinkActive="activo">
+              <gm-icono nombre="libro" />
+              Libro IVA
+            </a>
+          </div>
+        </ng-template>
+      }
+      @if (puede('FACTURACION A DEMANDA')) {
+        <button
+          type="button"
+          class="desplegable"
+          [class.activo]="enFacturacion()"
+          [cdkMenuTriggerFor]="menuFacturacion"
+          [cdkMenuPosition]="posicionesMenu"
+        >
+          <gm-icono nombre="factura" />
+          Facturación a demanda
+          <gm-icono nombre="desplegar" />
+        </button>
+        <ng-template #menuFacturacion>
+          <div class="submenu" cdkMenu>
+            <a cdkMenuItem routerLink="/facturacion/impuestos" routerLinkActive="activo">
+              <gm-icono nombre="impuestos" />
+              Facturación Impuestos
+            </a>
+            <a cdkMenuItem routerLink="/facturacion/publicidad" routerLinkActive="activo">
+              <gm-icono nombre="publicidad" />
+              Factura Publicidad
+            </a>
+            <a cdkMenuItem routerLink="/facturacion/alquiler" routerLinkActive="activo">
+              <gm-icono nombre="alquiler" />
+              Factura Alquiler
+            </a>
+            <a cdkMenuItem routerLink="/facturacion/telecomunicaciones" routerLinkActive="activo">
+              <gm-icono nombre="telecomunicaciones" />
+              Factura Telecomunicaciones
+            </a>
+            <a cdkMenuItem routerLink="/facturacion/compra-venta" routerLinkActive="activo">
+              <gm-icono nombre="comprayventa" />
+              Factura Compra y Venta
+            </a>
+          </div>
+        </ng-template>
+      }
     }
   </nav>
   <div class="perfil">
