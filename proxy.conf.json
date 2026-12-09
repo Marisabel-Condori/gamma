@@ -1,7 +1,7 @@
 {
   "/vortex-codigos-service": {
-    "target": "https://stetson-circinate-ladawn.ngrok-free.dev/vortex-codigos-service",
-    "secure": true,
+    "target": "https://eapprebalint.entelsn.local/vortex-codigos-service",
+    "secure": false,
     "changeOrigin": true,
     "pathRewrite": {
       "^/vortex-codigos-service": ""

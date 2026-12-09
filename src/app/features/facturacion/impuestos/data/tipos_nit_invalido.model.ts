@@ -1,4 +1,4 @@
 export const tiposNitInvalido = [
-    { valor: 'POR_DEFECTO', etiqueta: 'Por defecto' },
-    { valor: 'AUTORIZADO', etiqueta: 'Autorizado' },
-  ];
+  { valor: '0', etiqueta: 'Por defecto' },
+  { valor: '1', etiqueta: 'Autorizado' },
+];

@@ -8,7 +8,7 @@
   >
     <gm-icono [nombre]="menuAbierto() ? 'cerrar' : 'menu'" />
   </button>
-  <a class="marca" routerLink="/inicio" (click)="cerrar()">GAMMA</a>
+  <a class="marca" routerLink="/sistemas-facturadores" (click)="cerrar()">GAMMA</a>
   <span class="divisor" aria-hidden="true"></span>
   @if (menuAbierto()) {
     <button type="button" class="velo" aria-label="Cerrar menú" (click)="cerrar()"></button>
@@ -18,10 +18,6 @@
       <gm-icono nombre="volver" />
       Volver
     </button>
-    <a routerLink="/inicio" routerLinkActive="activo" (click)="cerrar()">
-      <gm-icono nombre="inicio" />
-      Inicio
-    </a>
     <a routerLink="/sistemas-facturadores" routerLinkActive="activo" (click)="cerrar()">
       <gm-icono nombre="sistemas" />
       Sistemas Facturadores
@@ -187,7 +183,7 @@
         [cdkMenuPosition]="posicionesMenu"
       >
         <gm-icono nombre="factura" />
-        Facturación a demanda
+        Facturación
         <gm-icono nombre="desplegar" />
       </button>
       <ng-template #menuFacturacion>

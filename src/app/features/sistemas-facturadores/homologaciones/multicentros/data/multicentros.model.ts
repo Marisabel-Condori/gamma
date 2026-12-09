@@ -28,7 +28,6 @@ export interface HomologacionSucursalApiResponse {
   nombrePuntoVenta?: string;
 }
 
-/** Datos de homologación entre un multicentro ENTEL y una sucursal/punto de venta SIN. */
 export interface HomologacionMulticentro {
   id: string;
   idHomSucursal?: number;

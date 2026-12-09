@@ -25,7 +25,7 @@ import {
   Validators,
 } from '@angular/forms';
 import { MulticentrosService } from '../../sistemas-facturadores/homologaciones/multicentros/data/multicentros.service';
-import { catchError, combineLatest, finalize, of, startWith } from 'rxjs';
+import { catchError, combineLatest, finalize, of, pipe, startWith } from 'rxjs';
 import { HomologacionSucursalApiResponse } from '../../sistemas-facturadores/homologaciones/multicentros/data/multicentros.model';
 import { GmOpcion } from '../../../shared/ui/opciones/opciones';
 import { HomologacionCatalogoService } from '../../sistemas-facturadores/homologaciones/comun/homologacion-catalogo.service';
@@ -37,6 +37,8 @@ import { MONEDAS } from '../../sistemas-facturadores/homologaciones/monedas/mone
 import { METODOS_PAGO } from '../../sistemas-facturadores/homologaciones/metodos-pago/metodos-pago.config';
 import { casosEspeciales } from './data/casos_especiales.model';
 import { tiposNitInvalido } from './data/tipos_nit_invalido.model';
+import { FacturasService } from './data/facturas.service';
+import { DetallesModel, FacturacionModelRequest, MediosContactoModel } from './data/facturas.model';
 
 const COLUMNAS: GmColumna<ProductosTableModel>[] = [
   { id: 'codigo', titulo: 'Código', destacar: true, movil: 'titulo' },
@@ -68,11 +70,18 @@ const COLUMNAS: GmColumna<ProductosTableModel>[] = [
     etiquetaMovil: 'Precio unitario',
   },
   {
-    id: 'monto_descuento_subtotal',
-    titulo: 'Monto descuento subtotal',
+    id: 'monto_descuento',
+    titulo: 'Monto descuento',
     alinear: 'fin',
     valor: (p) => p.descuento,
     etiquetaMovil: 'Descuento',
+  },
+  {
+    id: 'subtotal',
+    titulo: 'Subtotal',
+    alinear: 'fin',
+    valor: (p) => (Number(p.cantidad) * Number(p.precioUnitario) - Number(p.descuento)).toFixed(2),
+    etiquetaMovil: 'Subtotal',
   },
   { id: 'acciones', titulo: 'Acciones', ancho: '90px', alinear: 'centro', movil: 'pie-fin' },
 ];
@@ -112,13 +121,13 @@ const descuentoDentroDelSubtotal: ValidatorFn = (
 })
 export class ImpuestosPage implements OnInit {
   //todo cambiar esto para ser parametrico por el momento listar solo los multicentros del gamma
-  readonly sistemaFacturador = signal(8);
-
+  readonly sistemaFacturador = signal(11);
   private readonly toast = inject(Toast);
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly multicentrosService = inject(MulticentrosService);
   private readonly homologacionesCatalogosService = inject(HomologacionCatalogoService);
   private readonly homologacionProductosService = inject(HomologacionProductosService);
+  private readonly facturasService = inject(FacturasService);
 
   readonly mensajeMonto = MENSAJE_MONTO;
   readonly mensajeDigitos = MENSAJE_DIGITOS;
@@ -137,7 +146,7 @@ export class ImpuestosPage implements OnInit {
     codigoTipoDocumento: ['', Validators.required],
     numeroDocumento: ['', Validators.required],
     complemento: ['', Validators.maxLength(2)],
-    tipoNitInvalido: ['POR_DEFECTO', Validators.required],
+    tipoNitInvalido: ['0', Validators.required],
     periodo: ['', Validators.required],
     correoElectronico: ['', Validators.email],
     numeroCelular: ['', Validators.pattern(SOLO_DIGITOS)],
@@ -147,8 +156,8 @@ export class ImpuestosPage implements OnInit {
     codigoMetodoPago: ['', Validators.required],
     numeroTarjeta: ['', Validators.pattern(SOLO_DIGITOS)],
     subTotal: ['', [Validators.required, Validators.pattern(NUMERO)]],
-    descuento: ['', Validators.pattern(NUMERO)],
-    montoTotal: ['', [Validators.required, Validators.pattern(NUMERO)]],
+    descuento: [0.0, Validators.pattern(NUMERO)],
+    montoTotal: [0.0, [Validators.required, Validators.pattern(NUMERO)]],
   });
   readonly formularioProducto = this.fb.group(
     {
@@ -164,25 +173,22 @@ export class ImpuestosPage implements OnInit {
   get productos() {
     return this.formulario.controls.productos;
   }
-
   readonly filasProductos = toSignal(this.productos.valueChanges, {
     initialValue: this.productos.getRawValue(),
   });
   readonly columnas = COLUMNAS;
-
   readonly guardando = signal(false);
   readonly intentoEmitir = signal(false);
   readonly errorProducto = signal<string | null>(null);
-
   readonly tiposCasosEspeciales: GmOpcion[] = casosEspeciales;
   readonly tiposNitInvalido: GmOpcion[] = tiposNitInvalido;
-
   readonly isLoadingMulticentros = signal<boolean>(true);
   readonly isLoadingTiposDeDocumento = computed(() => this.listadoTiposDeDocumento.isLoading());
   readonly isLoadingProductos = computed(() => this.listadoProductosHomologados.isLoading());
   readonly isLoadingUnidadesDeMedida = computed(() => this.listadoUnidadDeMedida.isLoading());
   readonly isLoadingMoneda = computed(() => this.listadoMoneda.isLoading());
   readonly isLoadingMetodoPago = computed(() => this.listadoMetodosDePago.isLoading());
+  readonly isSubmitting = signal<boolean>(false);
 
   private readonly listadoTiposDeDocumento = this.homologacionesCatalogosService.listar(
     DOCUMENTO_IDENTIFICACION,
@@ -202,7 +208,6 @@ export class ImpuestosPage implements OnInit {
     METODOS_PAGO,
     () => this.sistemaFacturador(),
   );
-
   private readonly multicentrosHomologados = signal<HomologacionSucursalApiResponse[]>([]);
   private readonly tiposDeDocumentoHomologados = computed(() =>
     this.listadoTiposDeDocumento.hasValue()
@@ -234,9 +239,10 @@ export class ImpuestosPage implements OnInit {
           .join(' · ') || `Sucursal ${sucursal.descripcion}`,
     })),
   );
+
   readonly opcionesTiposDeDocumento = computed<GmOpcionLista[]>(() =>
     this.tiposDeDocumentoHomologados().map((tipo) => ({
-      valor: String(tipo.idHomologacion),
+      valor: String(tipo.codigoSin),
       etiqueta: etiquetaDe(tipo.codigo, tipo.descripcion),
     })),
   );
@@ -265,6 +271,7 @@ export class ImpuestosPage implements OnInit {
     })),
   );
   private destroyRef = inject(DestroyRef);
+
   ngOnInit(): void {
     this.loadListeners();
     this.loadData();
@@ -281,6 +288,45 @@ export class ImpuestosPage implements OnInit {
         const tipoCambio = moneda?.codigo;
         if (!tipoCambio) return;
         this.formulario.get('tipoCambio')?.setValue(tipoCambio);
+      });
+    this.formulario
+      .get('tipoCasoEspecial')
+      ?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((nuevoCasoEspecial) => {
+        if (nuevoCasoEspecial != 'NINGUNO') {
+          this.formulario.get('numeroDocumento')?.setValue(nuevoCasoEspecial);
+          const idTipoDocumentoNit = this.tiposDeDocumentoHomologados().find(
+            (e) => e.codigo === 'NIT',
+          )?.idHomologacion;
+          if (!idTipoDocumentoNit) return;
+          this.formulario.get('codigoTipoDocumento')?.setValue(idTipoDocumentoNit.toString());
+          if (nuevoCasoEspecial === '99002' || nuevoCasoEspecial === '99003') {
+            const tipoOpcionEspecial = this.tiposCasosEspeciales.find(
+              (e) => e.valor === nuevoCasoEspecial,
+            )?.descripcion;
+            if (!tipoOpcionEspecial) return;
+            this.formulario.get('razonSocial')?.setValue(tipoOpcionEspecial);
+          } else {
+            this.formulario.get('razonSocial')?.setValue('');
+          }
+        } else {
+          this.formulario.get('codigoTipoDocumento')?.setValue('');
+          this.formulario.get('numeroDocumento')?.setValue('');
+          this.formulario.get('razonSocial')?.setValue('');
+        }
+      });
+    this.formulario
+      .get('descuento')
+      ?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((nuevoDescuento) => {
+        if (nuevoDescuento) {
+          const subtotal = Number(this.formulario.get('subTotal')?.getRawValue());
+          this.formulario
+            .get('montoTotal')
+            ?.setValue(Number((subtotal - nuevoDescuento).toFixed(2)));
+        } else {
+          this.recalcularTotal();
+        }
       });
   }
 
@@ -303,6 +349,7 @@ export class ImpuestosPage implements OnInit {
         );
         this.multicentrosHomologados.set(filas);
       });
+    this.isLoadingMulticentros.set(false);
   }
 
   onEmitir(): void {
@@ -324,7 +371,96 @@ export class ImpuestosPage implements OnInit {
     console.log('Factura de impuestos a emitir:', factura);
 
     //todo enviar la factura al backend cuando exista el servicio de emisión
-    this.toast.mostrar('Pendiente emitir factura.');
+    const multicentro: HomologacionSucursalApiResponse | undefined =
+      this.multicentrosHomologados().find(
+        (e) => e.idHomSucursal === Number(factura.codigoSucursal),
+      );
+    console.log(multicentro);
+    if (!multicentro) return;
+    const mediosContacto: MediosContactoModel[] = [];
+    if (factura.numeroCelular) {
+      mediosContacto.push({
+        tipoContacto: 'CELULAR',
+        valor: factura.numeroCelular,
+      });
+    }
+    if (factura.correoElectronico) {
+      mediosContacto.push({
+        tipoContacto: 'EMAIL',
+        valor: factura.correoElectronico,
+      });
+    }
+    const detalles: DetallesModel[] = this.productos.getRawValue().map((e) => {
+      return {
+        cantidad: Number(e.cantidad),
+        codigoProducto: e.codigo,
+        descripcion: e.descripcion,
+        montoDescuento: Number(e.descuento),
+        precioNetoUnitario: Number(e.precioUnitario),
+        subTotal: Number((Number(e.cantidad) * Number(e.precioUnitario)).toFixed(2)),
+        codigoUnidadMedida: e.idUnidadMedida.toString(),
+        numeroImei: null,
+        numeroSerie: null,
+        nroItem: null,
+        datosAdicionales: [],
+      };
+    });
+    const informacionFactura: FacturacionModelRequest = {
+      puntoVenta: multicentro.codigoPuntoVenta.toString(),
+      sucursal: multicentro.codigoSucursal,
+      documentos: [
+        {
+          cabecera: {
+            codigoCliente: factura.codigoCliente,
+            tipoDocumentoIdentidad: factura.codigoTipoDocumento,
+            nombreRazonSocial: factura.razonSocial,
+            numeroDocumento: factura.numeroDocumento,
+            complemento: factura.complemento === '' ? '0' : factura.complemento,
+            metodoPago: factura.codigoMetodoPago,
+            moneda: factura.codigoMoneda,
+            montoTotalMoneda: Number((Number(factura.montoTotal) * 1.13).toFixed(2)),
+            numeroTarjeta: Number(factura.numeroTarjeta),
+            tipoCambio: Number(factura.tipoCambio),
+            codigoExcepcion: Number(factura.tipoNitInvalido),
+            montoTotalConciliado: 0,
+            creditoFiscalIva: 0,
+            debitoFiscalIva: 0,
+            operador: 'ENTEL',
+            direccionCliente: null,
+            subTotalNeto: Number(factura.subTotal),
+            totalPrecioNeto: Number(factura.montoTotal),
+            iva: Number((Number(factura.montoTotal) * 0.13).toFixed(2)),
+            montoaPagar: Number((Number(factura.montoTotal) * 1.13).toFixed(2)),
+          },
+          detalles: detalles,
+          mediosContacto: mediosContacto,
+          datosAdicionales: [],
+        },
+      ],
+    };
+    this.isSubmitting.set(true);
+    // console.log(JSON.stringify(informacionFactura));
+    this.facturasService
+      .emitir(informacionFactura)
+      .pipe(
+        finalize(() => {
+          this.isSubmitting.set(false);
+        }),
+      )
+      .subscribe({
+        next: (res) => {
+          if (!res.exito) {
+            this.toast.mostrar(res.mensaje ?? 'Error al emitir la factura');
+            return;
+          }
+          console.log(res.data);
+          this.toast.mostrar(res.mensaje ?? 'Factura registrada con éxito');
+          return;
+        },
+        error: (err) => {
+          this.toast.mostrar('Error al emitir la factura');
+        },
+      });
   }
 
   onAddProducto(): void {
@@ -367,7 +503,27 @@ export class ImpuestosPage implements OnInit {
       }),
     );
     this.errorProducto.set(null);
+    this.recalcularSubtotal();
+    this.recalcularTotal();
     grupo.reset();
+  }
+
+  recalcularSubtotal() {
+    const subtotal = this.productos.getRawValue().reduce((total, e) => {
+      const linea = Number(e.cantidad) * Number(e.precioUnitario) - Number(e.descuento);
+      return total + Number(linea.toFixed(2));
+    }, 0);
+    this.formulario.get('subTotal')?.setValue(subtotal.toFixed(2));
+  }
+
+  recalcularTotal() {
+    const descuento = this.formulario.get('descuento')?.value || 0;
+    const total =
+      this.productos.getRawValue().reduce((total, e) => {
+        const linea = Number(e.cantidad) * Number(e.precioUnitario) - Number(e.descuento);
+        return total + Number(linea.toFixed(2));
+      }, 0) - descuento;
+    this.formulario.get('montoTotal')?.setValue(Number(total.toFixed(2)));
   }
 
   onRemoveProducto(producto: ProductosTableModel): void {
