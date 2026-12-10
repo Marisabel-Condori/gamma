@@ -32,6 +32,7 @@ export interface CabeceraModel {
   totalPrecioNeto: number;
   iva: number;
   montoaPagar: number;
+  periodoFacturado: string;
 }
 
 export interface DetallesModel {

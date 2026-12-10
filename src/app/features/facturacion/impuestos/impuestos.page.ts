@@ -407,7 +407,7 @@ export class ImpuestosPage implements OnInit {
     });
     const informacionFactura: FacturacionModelRequest = {
       puntoVenta: multicentro.codigoPuntoVenta.toString(),
-      sucursal: multicentro.codigoSucursal,
+      sucursal: multicentro.codigoMulticentro,
       documentos: [
         {
           cabecera: {
@@ -418,6 +418,7 @@ export class ImpuestosPage implements OnInit {
             complemento: factura.complemento === '' ? '0' : factura.complemento,
             metodoPago: factura.codigoMetodoPago,
             moneda: factura.codigoMoneda,
+            periodoFacturado: factura.periodo,
             montoTotalMoneda: Number((Number(factura.montoTotal) * 1.13).toFixed(2)),
             numeroTarjeta: Number(factura.numeroTarjeta),
             tipoCambio: Number(factura.tipoCambio),
@@ -439,7 +440,7 @@ export class ImpuestosPage implements OnInit {
       ],
     };
     this.isSubmitting.set(true);
-    // console.log(JSON.stringify(informacionFactura));
+    console.log(JSON.stringify(informacionFactura));
     this.facturasService
       .emitir(informacionFactura)
       .pipe(
