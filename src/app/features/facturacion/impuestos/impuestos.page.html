@@ -205,3 +205,25 @@
     <p class="gm-error" role="alert">Revisa los campos marcados antes de emitir.</p>
   }
 </form>
+
+@if (mostrarAlertaExito()) {
+  <gm-modal
+    [titulo]="mostrarAlertaExito() ? 'Editar sistema' : 'Crear sistema'"
+    ancho="620px"
+    (cerrar)="onCloseModal()"
+  >
+    <div>
+      <gm-seccion columnas="1fr 2fr">
+        <div></div>
+      </gm-seccion>
+      <div class="gm-acciones">
+        <button
+          gmBoton="neutro"
+          type="button"
+          etiqueta="Cancelar"
+          (click)="onCloseModal()"
+        ></button>
+      </div>
+    </div>
+  </gm-modal>
+}

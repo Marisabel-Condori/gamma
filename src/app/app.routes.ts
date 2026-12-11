@@ -22,6 +22,10 @@ export const routes: Routes = [
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'sistemas-facturadores' },
       {
+        path: 'inicio',
+        loadComponent: () => import('./features/inicio/inicio.page').then((m) => m.InicioPage),
+      },
+      {
         path: 'sistemas-facturadores',
         loadChildren: () =>
           import('./features/sistemas-facturadores/sistemas-facturadores.routes').then(
