@@ -5,7 +5,5 @@ import { AuthService } from './auth.service';
 export const authGuard: CanActivateChildFn = (_ruta, estado) => {
   const auth = inject(AuthService);
   const router = inject(Router);
-  return auth.estaAutenticado()
-    ? true
-    : router.createUrlTree(['/login']);
+  return auth.estaAutenticado() ? true : router.createUrlTree(['/login']);
 };

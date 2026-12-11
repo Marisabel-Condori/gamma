@@ -31,7 +31,8 @@ export class LoginPage {
     this.auth.login(this.username, this.password).subscribe({
       next: () => {
         const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
-        const destination = returnUrl?.startsWith('/') && !returnUrl.startsWith('//') ? returnUrl : '/inicio';
+        const destination =
+          returnUrl?.startsWith('/') && !returnUrl.startsWith('//') ? returnUrl : '/inicio';
         void this.router.navigateByUrl(destination);
       },
       error: (error: HttpErrorResponse) => {

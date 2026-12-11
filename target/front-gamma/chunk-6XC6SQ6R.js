@@ -1,0 +1,1 @@
+import{Sa as n}from"./chunk-V4KBNIKG.js";var i=class e{static \u0275fac=function(t){return new(t||e)};static \u0275cmp=n({type:e,selectors:[["gm-inicio-page"]],hostAttrs:[1,"gm-pagina"],decls:0,vars:0,template:function(t,o){},encapsulation:2,changeDetection:0})};export{i as InicioPage};

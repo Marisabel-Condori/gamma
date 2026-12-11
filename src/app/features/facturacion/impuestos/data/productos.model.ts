@@ -1,5 +1,5 @@
 export interface ProductosTableModel {
-  idHomologacionProducto: number;
+  idHomologacionProducto: string;
   codigo: string;
   descripcion: string;
   idUnidadMedida: number;

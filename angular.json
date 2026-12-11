@@ -30,18 +30,19 @@
                 "input": "public"
               }
             ],
-            "styles": [
-              "node_modules/@angular/cdk/overlay-prebuilt.css",
-              "src/styles.scss"
-            ],
+            "styles": ["node_modules/@angular/cdk/overlay-prebuilt.css", "src/styles.scss"],
             "stylePreprocessorOptions": {
-              "includePaths": [
-                "src/styles"
-              ]
+              "includePaths": ["src/styles"]
             }
           },
           "configurations": {
             "production": {
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.prod.ts"
+                }
+              ],
               "budgets": [
                 {
                   "type": "initial",

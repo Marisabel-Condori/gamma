@@ -20,7 +20,7 @@ export interface CabeceraModel {
   metodoPago: string;
   moneda: string;
   montoTotalMoneda: number;
-  numeroTarjeta: number;
+  numeroTarjeta: number | null;
   tipoCambio: number;
   codigoExcepcion: number;
   montoTotalConciliado: number;
@@ -32,6 +32,7 @@ export interface CabeceraModel {
   totalPrecioNeto: number;
   iva: number;
   montoaPagar: number;
+  periodoFacturado: string;
 }
 
 export interface DetallesModel {
