@@ -1,6 +1,8 @@
 export interface FacturacionModelRequest {
   puntoVenta: string;
   sucursal: string;
+  codigoSistemaEntel: string;
+  codigoDocumentoSector: number;
   documentos: DocumentoModel[];
 }
 
@@ -33,6 +35,7 @@ export interface CabeceraModel {
   iva: number;
   montoaPagar: number;
   periodoFacturado: string;
+  descuentoAdicional: number;
 }
 
 export interface DetallesModel {

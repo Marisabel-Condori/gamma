@@ -2,7 +2,7 @@ export interface ProductosTableModel {
   idHomologacionProducto: string;
   codigo: string;
   descripcion: string;
-  idUnidadMedida: number;
+  idUnidadMedida: string;
   unidadDeMedida: string;
   cantidad: string;
   precioUnitario: string;

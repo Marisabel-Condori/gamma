@@ -27,7 +27,7 @@ import {
   Validators,
 } from '@angular/forms';
 import { MulticentrosService } from '../../sistemas-facturadores/homologaciones/multicentros/data/multicentros.service';
-import { catchError, combineLatest, finalize, of, pipe, startWith } from 'rxjs';
+import { catchError, finalize, of } from 'rxjs';
 import { HomologacionSucursalApiResponse } from '../../sistemas-facturadores/homologaciones/multicentros/data/multicentros.model';
 import { GmOpcion } from '../../../shared/ui/opciones/opciones';
 import { HomologacionCatalogoService } from '../../sistemas-facturadores/homologaciones/comun/homologacion-catalogo.service';
@@ -41,7 +41,9 @@ import { casosEspeciales } from './data/casos_especiales.model';
 import { tiposNitInvalido } from './data/tipos_nit_invalido.model';
 import { FacturasService } from './data/facturas.service';
 import { DetallesModel, FacturacionModelRequest, MediosContactoModel } from './data/facturas.model';
-import { Router } from '@angular/router';
+import { EmisionFacturaResponse } from './data/emision_factura_response.model';
+import { SistemaFacturador, SistemasFacturadores } from './data/codigo_documento_sector.enum';
+import { HomologacionCatalogoResponse } from '../../sistemas-facturadores/homologaciones/comun/homologacion-catalogo.model';
 
 const COLUMNAS: GmColumna<ProductosTableModel>[] = [
   { id: 'codigo', titulo: 'Código', destacar: true, movil: 'titulo' },
@@ -119,15 +121,21 @@ const descuentoDentroDelSubtotal: ValidatorFn = (
     GmOpcionesControl,
     GmTarjetaControl,
     GmModal,
-    GmTexto,
   ],
   templateUrl: './impuestos.page.html',
   styleUrl: './impuestos.page.scss',
 })
 export class ImpuestosPage implements OnInit {
   //todo cambiar esto para ser parametrico por el momento listar solo los multicentros del gamma
-  readonly sistemaFacturador = signal(12);
-  private readonly router = inject(Router);
+  readonly sistemaFacturador = signal<SistemaFacturador>(SistemasFacturadores[0]);
+  readonly opcionesSistemasFacturadores = signal<GmOpcionLista[]>(
+    SistemasFacturadores.map((e) => {
+      return {
+        valor: e.idSistema.toString(),
+        etiqueta: e.nombreSistema,
+      };
+    }),
+  );
   private readonly toast = inject(Toast);
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly multicentrosService = inject(MulticentrosService);
@@ -145,6 +153,7 @@ export class ImpuestosPage implements OnInit {
   ];
 
   readonly formulario = this.fb.group({
+    codigoSistema: ['', Validators.required],
     codigoSucursal: ['', Validators.required],
     codigoCliente: ['', Validators.required],
     tipoCasoEspecial: ['NINGUNO', Validators.required],
@@ -195,27 +204,27 @@ export class ImpuestosPage implements OnInit {
   readonly isLoadingUnidadesDeMedida = computed(() => this.listadoUnidadDeMedida.isLoading());
   readonly isLoadingMoneda = computed(() => this.listadoMoneda.isLoading());
   readonly isLoadingMetodoPago = computed(() => this.listadoMetodosDePago.isLoading());
-  readonly isSubmitting = signal<boolean>(false);
 
   readonly mostrarAlertaExito = signal<boolean>(false);
 
   private readonly listadoTiposDeDocumento = this.homologacionesCatalogosService.listar(
     DOCUMENTO_IDENTIFICACION,
-    () => this.sistemaFacturador(),
+    () => this.sistemaFacturador().idSistema,
   );
-  private readonly listadoProductosHomologados = this.homologacionProductosService.listar(() =>
-    this.sistemaFacturador(),
+  private readonly listadoProductosHomologados = this.homologacionProductosService.listar(
+    () => this.sistemaFacturador().idSistema,
   );
   private readonly listadoUnidadDeMedida = this.homologacionesCatalogosService.listar(
     UNIDADES_MEDIDA,
-    () => this.sistemaFacturador(),
+    () => this.sistemaFacturador().idSistema,
   );
-  private readonly listadoMoneda = this.homologacionesCatalogosService.listar(MONEDAS, () =>
-    this.sistemaFacturador(),
+  private readonly listadoMoneda = this.homologacionesCatalogosService.listar(
+    MONEDAS,
+    () => this.sistemaFacturador().idSistema,
   );
   private readonly listadoMetodosDePago = this.homologacionesCatalogosService.listar(
     METODOS_PAGO,
-    () => this.sistemaFacturador(),
+    () => this.sistemaFacturador().idSistema,
   );
   private readonly multicentrosHomologados = signal<HomologacionSucursalApiResponse[]>([]);
   private readonly tiposDeDocumentoHomologados = computed(() =>
@@ -251,7 +260,7 @@ export class ImpuestosPage implements OnInit {
 
   readonly opcionesTiposDeDocumento = computed<GmOpcionLista[]>(() =>
     this.tiposDeDocumentoHomologados().map((tipo) => ({
-      valor: String(tipo.codigoSin),
+      valor: String(tipo.codigo),
       etiqueta: etiquetaDe(tipo.codigo, tipo.descripcion),
     })),
   );
@@ -269,7 +278,7 @@ export class ImpuestosPage implements OnInit {
   );
   readonly opcionesMonedas = computed<GmOpcionLista[]>(() =>
     this.monedasHomologados().map((moneda) => ({
-      valor: String(moneda.codigoSin),
+      valor: String(moneda.idHomologacion),
       etiqueta: etiquetaDe(moneda.descripcion, undefined),
     })),
   );
@@ -280,6 +289,7 @@ export class ImpuestosPage implements OnInit {
     })),
   );
   private destroyRef = inject(DestroyRef);
+  readonly datosEmisionResponse = signal<EmisionFacturaResponse | null>(null);
 
   ngOnInit(): void {
     this.loadListeners();
@@ -287,6 +297,7 @@ export class ImpuestosPage implements OnInit {
   }
 
   loadListeners() {
+    this.formulario.get('codigoSistema')?.setValue(SistemasFacturadores[0].idSistema.toString());
     this.formulario
       .get('codigoMoneda')
       ?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
@@ -337,11 +348,25 @@ export class ImpuestosPage implements OnInit {
           this.recalcularTotal();
         }
       });
+    this.formulario
+      .get('codigoSistema')
+      ?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((nuevoIdSistema) => {
+        if (nuevoIdSistema) {
+          console.log(nuevoIdSistema);
+          const nuevoSistemaFacturador = SistemasFacturadores.find(
+            (e) => e.idSistema.toString() === nuevoIdSistema,
+          );
+          if (!nuevoSistemaFacturador) return;
+          this.onClearFormulario(nuevoSistemaFacturador);
+          this.loadData();
+        }
+      });
   }
 
   loadData() {
     this.multicentrosService
-      .listar(this.sistemaFacturador())
+      .listar(this.sistemaFacturador().idSistema)
       .pipe(
         finalize(() => {
           this.isLoadingMulticentros.set(false);
@@ -354,7 +379,7 @@ export class ImpuestosPage implements OnInit {
       .subscribe((respuestas) => {
         if (!respuestas) return;
         const filas = respuestas.filter(
-          (respuesta) => respuesta.idSistema === this.sistemaFacturador(),
+          (respuesta) => respuesta.idSistema === this.sistemaFacturador().idSistema,
         );
         this.multicentrosHomologados.set(filas);
       });
@@ -379,13 +404,14 @@ export class ImpuestosPage implements OnInit {
     const unidad = this.unidadesDeMedidaHomologados().find(
       (item) => String(item.idHomologacion) === valores.codigoUnidadMedida,
     );
+    console.log(unidad);
     if (!producto || !unidad) return;
     this.productos.push(
       this.fb.control<ProductosTableModel>({
         idHomologacionProducto: producto.codigoProductoServicioSin,
         codigo: producto.codigo,
         descripcion: producto.descripcion,
-        idUnidadMedida: unidad.codigoSin,
+        idUnidadMedida: unidad.codigo,
         unidadDeMedida: unidad.descripcion,
         cantidad: valores.cantidad,
         precioUnitario: valores.precioUnitario,
@@ -400,22 +426,37 @@ export class ImpuestosPage implements OnInit {
 
   onEmitir(): void {
     if (this.guardando()) return;
-    this.intentoEmitir.set(true);
     this.formulario.markAllAsTouched();
     if (this.formulario.invalid) return;
-
+    this.intentoEmitir.set(true);
     const valores = this.formulario.getRawValue();
     const etiqueta = (opciones: GmOpcionLista[], valor: string) =>
       opciones.find((opcion) => opcion.valor === valor)?.etiqueta ?? '';
+    const moneda: HomologacionCatalogoResponse | undefined = this.monedasHomologados().find(
+      (e) => e.idHomologacion === Number(valores.codigoMoneda),
+    );
+    const metodoPago: HomologacionCatalogoResponse | undefined =
+      this.metodosDePagoHomologados().find(
+        (e) => e.idHomologacion === Number(valores.codigoMetodoPago),
+      );
+    console.log(metodoPago);
+    if (
+      (metodoPago?.descripcionSin.includes('TARJETA') && valores.numeroTarjeta !== '') ||
+      (metodoPago?.descripcionSin.includes('TARJETA') && valores.numeroTarjeta !== null)
+    ) {
+      this.intentoEmitir.set(false);
+      this.toast.mostrar('El método de pago no incluye tarjeta');
+      return;
+    }
+    if (!moneda) return;
     const factura = {
       ...valores,
       sucursal: etiqueta(this.opcionesMulticentros(), valores.codigoSucursal),
       tipoDocumento: etiqueta(this.opcionesTiposDeDocumento(), valores.codigoTipoDocumento),
-      moneda: etiqueta(this.opcionesMonedas(), valores.codigoMoneda),
+      moneda: etiqueta(this.opcionesMonedas(), moneda.codigoSin.toString()),
       metodoPago: etiqueta(this.opcionesMetodosPago(), valores.codigoMetodoPago),
     };
     console.log('Factura de impuestos a emitir:', factura);
-    //todo enviar la factura al backend cuando exista el servicio de emisión
     const multicentro: HomologacionSucursalApiResponse | undefined =
       this.multicentrosHomologados().find(
         (e) => e.idHomSucursal === Number(factura.codigoSucursal),
@@ -442,7 +483,11 @@ export class ImpuestosPage implements OnInit {
         descripcion: e.descripcion,
         montoDescuento: Number(e.descuento),
         precioNetoUnitario: Number(e.precioUnitario),
-        subTotal: Number((Number(e.cantidad) * Number(e.precioUnitario)).toFixed(2)),
+        subTotal: Number(
+          (
+            Number((Number(e.cantidad) * Number(e.precioUnitario)).toFixed(2)) - Number(e.descuento)
+          ).toFixed(2),
+        ),
         codigoUnidadMedida: e.idUnidadMedida.toString(),
         numeroImei: null,
         numeroSerie: null,
@@ -450,9 +495,15 @@ export class ImpuestosPage implements OnInit {
         datosAdicionales: [],
       };
     });
+    const sistemaFacturador = SistemasFacturadores.find(
+      (e) => e.idSistema.toString() === valores.codigoSistema,
+    );
+    if (!sistemaFacturador) return;
     const informacionFactura: FacturacionModelRequest = {
       puntoVenta: multicentro.codigoPuntoVenta.toString(),
       sucursal: multicentro.codigoMulticentro,
+      codigoSistemaEntel: sistemaFacturador.nombreSistema,
+      codigoDocumentoSector: sistemaFacturador.codigoDocumentoSector,
       documentos: [
         {
           cabecera: {
@@ -477,6 +528,7 @@ export class ImpuestosPage implements OnInit {
             totalPrecioNeto: Number(factura.montoTotal),
             iva: Number((Number(factura.montoTotal) * 0.13).toFixed(2)),
             montoaPagar: Number((Number(factura.montoTotal) * 1.13).toFixed(2)),
+            descuentoAdicional: Number(factura.descuento),
           },
           detalles: detalles,
           mediosContacto: mediosContacto,
@@ -484,13 +536,12 @@ export class ImpuestosPage implements OnInit {
         },
       ],
     };
-    this.isSubmitting.set(true);
     console.log(JSON.stringify(informacionFactura));
     this.facturasService
       .emitir(informacionFactura)
       .pipe(
         finalize(() => {
-          this.isSubmitting.set(false);
+          this.intentoEmitir.set(false);
         }),
       )
       .subscribe({
@@ -500,14 +551,24 @@ export class ImpuestosPage implements OnInit {
             this.toast.mostrar(res.mensaje ?? 'Error al emitir la factura');
             return;
           }
+          this.datosEmisionResponse.set(res.data);
           this.mostrarAlertaExito.set(true);
-          this.toast.mostrar(res.mensaje ?? 'Factura registrada con éxito');
+          //this.toast.mostrar(res.mensaje ?? 'Factura registrada con éxito');
           return;
         },
         error: (err) => {
           this.toast.mostrar('Error al emitir la factura');
         },
       });
+  }
+
+  onClickPdf(cuf: string) {
+    const url = `https://eapprebalint.entelsn.local/Back-graphos/api/factura?CUF=${cuf}&FORMATO=PDF&RESPUESTA=binario`;
+    window.open(url, '_blank', 'noopener');
+  }
+  onClickXml(cuf: string) {
+    const url = `https://eapprebalint.entelsn.local/Back-graphos/api/factura?CUF=${cuf}&FORMATO=XML&RESPUESTA=binario`;
+    window.open(url, '_blank', 'noopener');
   }
 
   recalcularSubtotal() {
@@ -536,6 +597,11 @@ export class ImpuestosPage implements OnInit {
   }
 
   onCloseModal() {
+    this.onClearFormulario(this.sistemaFacturador());
+    this.loadData();
+  }
+
+  onClearFormulario(nuevoSistemaFacturador: SistemaFacturador) {
     this.mostrarAlertaExito.set(false);
     this.intentoEmitir.set(false);
     this.errorProducto.set(null);
@@ -543,7 +609,13 @@ export class ImpuestosPage implements OnInit {
     this.formulario.reset();
     this.formulario.markAsPristine();
     this.formulario.markAsUntouched();
+    this.datosEmisionResponse.set(null);
     this.formularioProducto.reset();
+    this.sistemaFacturador.set(nuevoSistemaFacturador);
+    this.formulario.reset(
+      { codigoSistema: nuevoSistemaFacturador.idSistema.toString() },
+      { emitEvent: false },
+    );
   }
 }
 

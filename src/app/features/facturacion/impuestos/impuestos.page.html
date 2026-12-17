@@ -5,6 +5,20 @@
 />
 
 <form [formGroup]="formulario" (ngSubmit)="onEmitir()" novalidate>
+  <gm-seccion titulo="Sistema facturador" columnas="1fr 1fr">
+    <gm-lista-control
+      etiqueta="Sistema"
+      placeholder="{{
+        isLoadingMulticentros()
+          ? 'Cargando los sistemas facturadores'
+          : 'Selecciona un sistema facturador'
+      }}"
+      [opciones]="opcionesSistemasFacturadores()"
+      [deshabilitado]="isLoadingMulticentros() || !opcionesMulticentros().length"
+      formControlName="codigoSistema"
+      buscable
+    />
+  </gm-seccion>
   <gm-seccion titulo="Datos de la factura" columnas="1fr 1fr 3fr">
     <gm-lista-control
       etiqueta="Multicentro"
@@ -196,7 +210,12 @@
       formControlName="montoTotal"
     />
     <div class="seccion-botones">
-      <button gmBoton="primario" type="submit" [etiqueta]="'Emitir'">
+      <button
+        gmBoton="primario"
+        type="submit"
+        [etiqueta]="intentoEmitir() ? 'Emitiendo...' : 'Emitir'"
+        [disabled]="intentoEmitir()"
+      >
         <gm-icono nombre="emitir" />
       </button>
     </div>
@@ -207,23 +226,76 @@
 </form>
 
 @if (mostrarAlertaExito()) {
-  <gm-modal
-    [titulo]="mostrarAlertaExito() ? 'Editar sistema' : 'Crear sistema'"
-    ancho="620px"
-    (cerrar)="onCloseModal()"
-  >
-    <div>
-      <gm-seccion columnas="1fr 2fr">
-        <div></div>
-      </gm-seccion>
-      <div class="gm-acciones">
-        <button
-          gmBoton="neutro"
-          type="button"
-          etiqueta="Cancelar"
-          (click)="onCloseModal()"
-        ></button>
+  <gm-modal [titulo]="'Factura registrada'" ancho="620px" (cerrar)="onCloseModal()">
+    <gm-seccion titulo="Información de la factura" columnas="1fr 1fr">
+      <div class="gm-campo">
+        Código descripción:
+        <span class="gm-texto">{{ datosEmisionResponse()?.codigoDescripcion }}</span>
       </div>
+      <div class="gm-campo">
+        Código estado:<span class="gm-texto"> {{ datosEmisionResponse()?.codigoEstado }}</span>
+      </div>
+      <div class="gm-campo">
+        Código recepción:<span class="gm-texto">
+          {{ datosEmisionResponse()?.codigoRecepcion }}</span
+        >
+      </div>
+      <div class="gm-campo">
+        Id transacción central:<span class="gm-texto">
+          {{ datosEmisionResponse()?.idTransaccionCentral }}</span
+        >
+      </div>
+    </gm-seccion>
+    <gm-seccion titulo="Cufs" columnas="1fr 1fr">
+      @for (cuf of datosEmisionResponse()?.cufs; track cuf.cuf) {
+        <div>
+          <div class="gm-campo" style="margin-bottom: 16px">
+            Código cliente:<span class="gm-texto"> {{ cuf.codigoCliente }}</span>
+          </div>
+          <div class="gm-campo">
+            Cuf:<span class="gm-texto cuf-valor"> {{ cuf.cuf }}</span>
+          </div>
+        </div>
+        <div>
+          <div class="gm-campo">
+            Número factura:<span class="gm-texto"> {{ cuf.nroFactura }}</span>
+          </div>
+        </div>
+        <div class="representaciones">
+          <button
+            type="button"
+            class="representacion representacion--pdf"
+            aria-label="Descargar factura en PDF"
+            (click)="onClickPdf(cuf.cuf)"
+          >
+            <span class="representacion__icono"><gm-icono nombre="pdf" /></span>
+            <span class="representacion__texto">
+              <span class="representacion__titulo">PDF</span>
+              <span class="representacion__detalle">Representación gráfica</span>
+            </span>
+          </button>
+          <button
+            type="button"
+            class="representacion representacion--xml"
+            aria-label="Descargar factura en XML"
+            (click)="onClickXml(cuf.cuf)"
+          >
+            <span class="representacion__icono"><gm-icono nombre="xml" /></span>
+            <span class="representacion__texto">
+              <span class="representacion__titulo">XML</span>
+              <span class="representacion__detalle">Archivo firmado</span>
+            </span>
+          </button>
+        </div>
+      }
+    </gm-seccion>
+    <div class="gm-acciones">
+      <button
+        gmBoton="primario"
+        type="button"
+        etiqueta="Finalizar"
+        (click)="onCloseModal()"
+      ></button>
     </div>
   </gm-modal>
 }

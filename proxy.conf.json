@@ -12,15 +12,15 @@
   },
   "/vortex-codigos": {
     "target": "https://wf67wjhs-8080.brs.devtunnels.ms",
-    "secure": true,
+    "secure": false,
     "changeOrigin": true,
     "headers": {
       "X-Tunnel-Skip-AntiPhishing-Page": "true"
     }
   },
   "/Gamma": {
-    "target": "https://nonfunctioning-nongracefully-nixon.ngrok-free.dev",
-    "secure": true,
+    "target": "https://eapprebalint.entelsn.local",
+    "secure": false,
     "changeOrigin": true,
     "headers": {
       "ngrok-skip-browser-warning": "true"

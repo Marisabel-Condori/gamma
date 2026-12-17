@@ -44,6 +44,7 @@ const ICONOS = {
   comprayventa: 'shopping_cart',
   emitir: 'send',
   reiniciar: 'restart_alt',
+  pdf: 'picture_as_pdf',
 } as const;
 
 export type GmIconoNombre = keyof typeof ICONOS;

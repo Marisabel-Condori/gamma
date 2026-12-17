@@ -28,6 +28,10 @@
   background: var(--superficie);
   font-weight: var(--peso-normal);
 }
+.gm-texto {
+  font-weight: var(--peso-normal);
+  word-break: break-all;
+}
 
 .gm-campo input::placeholder {
   color: var(--tinta-3);

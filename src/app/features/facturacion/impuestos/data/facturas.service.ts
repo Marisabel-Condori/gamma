@@ -4,6 +4,7 @@ import { API_VORTEX_URL } from '../../../../../environments/environment';
 import { HttpClient } from '@angular/common/http';
 import { ApiRespuesta } from '../../../../core/models/api-respuesta.model';
 import { ServicioModelRequest } from './servicio.model';
+import { EmisionFacturaResponse } from './emision_factura_response.model';
 
 @Injectable({
   providedIn: 'root',
@@ -13,7 +14,7 @@ export class FacturasService {
   private readonly baseUrl = API_VORTEX_URL;
 
   emitir(datos: FacturacionModelRequest) {
-    return this.http.post<ApiRespuesta<FacturacionModelRequest>>(
+    return this.http.post<ApiRespuesta<EmisionFacturaResponse>>(
       `${this.baseUrl}/facturas/emitir`,
       datos,
     );

@@ -35,13 +35,15 @@
         @if (cabeceras().hayGrupos) {
           <tr>
             @for (columna of cabeceras().abajo; track columna.id) {
-              <th [class]="columna.alinear" [class.fija-derecha]="columna.fijaDerecha">{{ columna.titulo }}</th>
+              <th [class]="columna.alinear" [class.fija-derecha]="columna.fijaDerecha">
+                {{ columna.titulo }}
+              </th>
             }
           </tr>
         }
       </thead>
       <tbody>
-        @for (fila of visibles(); track claveDe(fila)) {
+        @for (fila of visibles(); track $index; let i = $index) {
           <tr
             [class.seleccionable]="seleccionable()"
             [attr.tabindex]="seleccionable() ? 0 : null"
@@ -93,7 +95,9 @@
                   @if (c.lugar === 'detalle' && c.columna.etiquetaMovil) {
                     {{ c.columna.etiquetaMovil }}:
                   }
-                  <ng-container *ngTemplateOutlet="celda; context: { $implicit: c.columna, fila, movil: true }" />
+                  <ng-container
+                    *ngTemplateOutlet="celda; context: { $implicit: c.columna, fila, movil: true }"
+                  />
                 </p>
               }
             }
@@ -101,7 +105,9 @@
           @if (tarjeta().esquina.length) {
             <div class="esquina">
               @for (columna of tarjeta().esquina; track columna.id) {
-                <ng-container *ngTemplateOutlet="celda; context: { $implicit: columna, fila, movil: true }" />
+                <ng-container
+                  *ngTemplateOutlet="celda; context: { $implicit: columna, fila, movil: true }"
+                />
               }
             </div>
           }
@@ -113,15 +119,25 @@
                 @if (columna.etiquetaMovil) {
                   <p>
                     <span class="rotulo">{{ columna.etiquetaMovil }}</span>
-                    <strong><ng-container *ngTemplateOutlet="celda; context: { $implicit: columna, fila, movil: true }" /></strong>
+                    <strong
+                      ><ng-container
+                        *ngTemplateOutlet="
+                          celda;
+                          context: { $implicit: columna, fila, movil: true }
+                        "
+                    /></strong>
                   </p>
                 } @else {
-                  <ng-container *ngTemplateOutlet="celda; context: { $implicit: columna, fila, movil: true }" />
+                  <ng-container
+                    *ngTemplateOutlet="celda; context: { $implicit: columna, fila, movil: true }"
+                  />
                 }
               }
             </div>
             @for (columna of tarjeta().pieFin; track columna.id) {
-              <ng-container *ngTemplateOutlet="celda; context: { $implicit: columna, fila, movil: true }" />
+              <ng-container
+                *ngTemplateOutlet="celda; context: { $implicit: columna, fila, movil: true }"
+              />
             }
           </footer>
         }

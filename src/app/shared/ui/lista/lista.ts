@@ -1,6 +1,15 @@
 import { CdkListbox, CdkOption, ListboxValueChangeEvent } from '@angular/cdk/listbox';
 import { CdkConnectedOverlay, CdkOverlayOrigin, ConnectedPosition } from '@angular/cdk/overlay';
-import { Component, ElementRef, booleanAttribute, computed, input, model, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  booleanAttribute,
+  computed,
+  input,
+  model,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { GmIcono } from '../icono/icono';
 
 export interface GmOpcionLista {
@@ -81,7 +90,7 @@ let siguienteId = 0;
           [cdkListboxValue]="seleccionadaVisible() ? [valor()] : []"
           (cdkListboxValueChange)="elegir($event)"
         >
-          @for (opcion of visibles(); track opcion.valor) {
+          @for (opcion of visibles(); track $index; let i = $index) {
             <li class="opcion" [cdkOption]="opcion.valor">{{ opcion.etiqueta }}</li>
           } @empty {
             <li class="sin-opciones">{{ filtro() ? 'Sin resultados.' : 'No hay opciones.' }}</li>
@@ -104,11 +113,15 @@ export class GmLista {
   protected readonly posiciones = POSICIONES;
   protected readonly abierta = signal(false);
   protected readonly ancho = signal(0);
-  protected readonly seleccionada = computed(() => this.opciones().find((o) => o.valor === this.valor()));
+  protected readonly seleccionada = computed(() =>
+    this.opciones().find((o) => o.valor === this.valor()),
+  );
 
   // ── Buscador ──
   protected readonly filtro = signal('');
-  protected readonly conBuscador = computed(() => this.buscable() && this.opciones().length > MINIMO_PARA_BUSCAR);
+  protected readonly conBuscador = computed(
+    () => this.buscable() && this.opciones().length > MINIMO_PARA_BUSCAR,
+  );
   protected readonly visibles = computed(() => {
     const texto = this.conBuscador() ? normalizar(this.filtro()) : '';
     if (!texto) return this.opciones();
@@ -123,7 +136,9 @@ export class GmLista {
     }
     return [...iguales, ...empiezan, ...contienen];
   });
-  protected readonly seleccionadaVisible = computed(() => this.visibles().some((o) => o.valor === this.valor()));
+  protected readonly seleccionadaVisible = computed(() =>
+    this.visibles().some((o) => o.valor === this.valor()),
+  );
 
   private readonly boton = viewChild.required<ElementRef<HTMLButtonElement>>('boton');
   private readonly lista = viewChild<ElementRef<HTMLElement>>('lista');
