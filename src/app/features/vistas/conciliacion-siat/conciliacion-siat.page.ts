@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { TimeoutError } from 'rxjs';
 import { GmBoton, GmEncabezado, GmFecha, GmRutaNavegacion, Pantalla } from '../../../shared/ui';
 import { mensajeError } from '../../../shared/utils/errores';
 import { cantidad, monto } from '../../../shared/utils/numeros';
@@ -25,6 +24,8 @@ export class ConciliacionSiatPage {
   readonly cargando = signal(false);
   readonly error = signal<string | null>(null);
 
+  readonly aviso = signal<string | null>(null);
+
   readonly dias = computed(() => Array.from({ length: this.resultado()?.diasMes ?? 0 }, (_, i) => i + 1));
 
   readonly cantidad = cantidad;
@@ -39,15 +40,17 @@ export class ConciliacionSiatPage {
     }
     this.cargando.set(true);
     this.error.set(null);
+    this.aviso.set(null);
     this.conciliacion.consultar(periodo).subscribe({
-      next: (resultado) => {
-        this.resultado.set(resultado);
+      next: ({ data, mensaje }) => {
+        const faltanDatos = !data.filas.length || !data.siat.cantidad;
+        this.resultado.set(data);
+        this.aviso.set(faltanDatos ? mensaje : null);
         this.cargando.set(false);
       },
       error: (error) => {
         this.resultado.set(null);
-        const propio = error instanceof Error && !(error instanceof TimeoutError);
-        this.error.set(propio ? error.message : mensajeError(error, 'No se pudo generar la conciliación.'));
+        this.error.set(error instanceof Error ? error.message : mensajeError(error, 'No se pudo generar la conciliación.'));
         this.cargando.set(false);
       },
     });

@@ -132,7 +132,7 @@ export class GmFecha {
   protected readonly mes = signal(new Date().getMonth());
 
   protected readonly nombreMes = computed(() => MESES[this.mes()]);
-  protected readonly textoVacio = computed(() => this.placeholder() ?? (this.soloMes() ? 'AAAAMM' : 'AAAAMMDD'));
+  protected readonly textoVacio = computed(() => this.placeholder() ?? (this.soloMes() ? '' : 'AAAAMMDD'));
 
   /** Días del mes en la cuadrícula, con huecos (null) para empezar en lunes. */
   protected readonly dias = computed(() => {

@@ -26,6 +26,14 @@ gm-fecha {
   color: var(--peligro);
 }
 
+.faltante {
+  padding: 12px 18px;
+  background: #fff6e0;
+  border: 1px solid #f0d48a;
+  border-radius: var(--radio-lg);
+  color: #7a5200;
+}
+
 .marco {
   overflow-x: auto;
   background: var(--superficie);

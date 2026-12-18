@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { GmBoton, GmEncabezado, GmRutaNavegacion, GmSeccion, Pantalla, GmFecha, Toast } from '../../../shared/ui';
+import { GmBoton, GmEncabezado, GmRutaNavegacion, Pantalla, GmFecha, Toast } from '../../../shared/ui';
 import { ConciliacionDia, ConciliacionOrigen } from './data/conciliacion.model';
 import { CONCILIACION_PREPAGO } from './data/conciliar-prepago.ejemplo';
 import { cantidad, monto, redondear } from '../../../shared/utils/numeros';
@@ -8,7 +8,7 @@ const ORIGENES = ['BANCA', 'SICO', 'RECINT'];
 
 @Component({
   selector: 'gm-conciliar-prepago-page',
-  imports: [GmEncabezado, GmSeccion, GmFecha, GmBoton],
+  imports: [GmEncabezado, GmFecha, GmBoton],
   templateUrl: './conciliar-prepago.page.html',
   styleUrl: './conciliar-prepago.page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

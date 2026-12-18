@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { GmBoton, GmCelda, GmColumna, GmEncabezado, GmRutaNavegacion, GmSeccion, Pantalla, GmTabla, GmFecha } from '../../../shared/ui';
+import { GmBoton, GmCelda, GmColumna, GmEncabezado, GmRutaNavegacion, Pantalla, GmTabla, GmFecha } from '../../../shared/ui';
 import { ConciliacionSistema, FacturaConciliacion } from './data/conciliacion-postpago.model';
 import { FACTURAS_POSTPAGO, SISTEMAS_POSTPAGO } from './data/conciliar-postpago.ejemplo';
 import { cantidad, monto, redondear } from '../../../shared/utils/numeros';
@@ -36,7 +36,7 @@ const COLUMNAS_FACTURAS: GmColumna<FacturaConciliacion>[] = [
 
 @Component({
   selector: 'gm-conciliar-postpago-page',
-  imports: [GmEncabezado, GmSeccion, GmFecha, GmBoton, GmTabla, GmCelda],
+  imports: [GmEncabezado, GmFecha, GmBoton, GmTabla, GmCelda],
   templateUrl: './conciliar-postpago.page.html',
   styleUrl: './conciliar-postpago.page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

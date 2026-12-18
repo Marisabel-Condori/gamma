@@ -1,12 +1,13 @@
 <gm-encabezado titulo="Conciliación de facturas postpago" tituloMovil="Postpago" [rutanavegacion]="rutanavegacion" />
 
 <form class="filtros" (submit)="consultar($event)" novalidate>
-  <gm-seccion columnas="150px auto" columnasMovil="minmax(0, 1fr) auto">
-    <gm-fecha etiqueta="Periodo" [soloMes]="true" [ocultarEtiqueta]="esMovil()" [valor]="periodo()" (valorChange)="periodo.set($event)" />
-    <div class="botones">
-      <button gmBoton="primario" type="submit" icono="buscar" [etiqueta]="esMovil() ? undefined : 'Consultar'" aria-label="Consultar" title="Consultar"></button>
-    </div>
-  </gm-seccion>
+  @if (!esMovil()) {
+    <span class="etiqueta">Periodo</span>
+  }
+  <gm-fecha etiqueta="Periodo" [soloMes]="true" [ocultarEtiqueta]="true" [valor]="periodo()" (valorChange)="periodo.set($event)" />
+  <div class="botones">
+    <button gmBoton="primario" type="submit" icono="buscar" [etiqueta]="esMovil() ? undefined : 'Consultar'" aria-label="Consultar" title="Consultar"></button>
+  </div>
 </form>
 
 @if (consultado()) {

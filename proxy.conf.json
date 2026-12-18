@@ -11,7 +11,7 @@
     }
   },
   "/vortex-codigos": {
-    "target": "https://wf67wjhs-8080.brs.devtunnels.ms",
+    "target": "https://eapprebalint.entelsn.local",
     "secure": false,
     "changeOrigin": true,
     "headers": {
@@ -19,7 +19,7 @@
     }
   },
   "/Gamma": {
-    "target": "https://eapprebalint.entelsn.local/Gamma",
+    "target": "https://eapprebalint.entelsn.local",
     "secure": false,
     "changeOrigin": true,
     "headers": {

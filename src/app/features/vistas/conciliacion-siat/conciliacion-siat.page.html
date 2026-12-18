@@ -27,6 +27,9 @@
 } @else if (error()) {
   <p class="aviso malo">{{ error() }}</p>
 } @else if (resultado(); as r) {
+  @if (aviso()) {
+    <p class="faltante" role="status">{{ aviso() }}</p>
+  }
   <div class="marco">
     <table>
       <thead>
