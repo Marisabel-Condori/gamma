@@ -1,62 +1,59 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { GmBoton, GmEncabezado, GmRutaNavegacion, GmSeccion, Pantalla, GmFecha } from '../../../shared/ui';
-import { cantidad, monto, redondear } from '../../../shared/utils/numeros';
-import { ConciliacionSiatFila, ConciliacionSiatResponse } from './data/conciliacion-siat.model';
-import { CONCILIACION_SIAT } from './data/conciliacion-siat.ejemplo';
-
-type Totales = Omit<ConciliacionSiatFila, 'sistema'>;
-
-function sumar(filas: ConciliacionSiatFila[], dias: number[]): Totales {
-  const total = (valor: (fila: ConciliacionSiatFila) => number) => redondear(filas.reduce((suma, fila) => suma + valor(fila), 0));
-  return {
-    cantidad: total((f) => f.cantidad),
-    monto: total((f) => f.monto),
-    descuento: total((f) => f.descuento),
-    dias: Object.fromEntries(dias.map((dia) => [dia, total((f) => f.dias[dia] ?? 0)])),
-  };
-}
-
-function restar(siat: Totales, total: Totales, dias: number[]): Totales {
-  return {
-    cantidad: siat.cantidad - total.cantidad,
-    monto: redondear(siat.monto - total.monto),
-    descuento: redondear(siat.descuento - total.descuento),
-    dias: Object.fromEntries(dias.map((dia) => [dia, redondear((siat.dias[dia] ?? 0) - (total.dias[dia] ?? 0))])),
-  };
-}
+import { TimeoutError } from 'rxjs';
+import { GmBoton, GmEncabezado, GmFecha, GmRutaNavegacion, Pantalla } from '../../../shared/ui';
+import { mensajeError } from '../../../shared/utils/errores';
+import { cantidad, monto } from '../../../shared/utils/numeros';
+import { ConciliacionFilaSiat, ConciliacionSiatResponse } from './data/conciliacion-siat.model';
+import { ConciliacionSiatService } from './data/conciliacion-siat.service';
 
 @Component({
   selector: 'gm-conciliacion-siat-page',
-  imports: [GmEncabezado, GmSeccion, GmFecha, GmBoton],
+  imports: [GmEncabezado, GmFecha, GmBoton],
   templateUrl: './conciliacion-siat.page.html',
   styleUrl: './conciliacion-siat.page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'gm-pagina' },
 })
 export class ConciliacionSiatPage {
+  private readonly conciliacion = inject(ConciliacionSiatService);
+
   readonly esMovil = inject(Pantalla).esMovil;
   readonly rutanavegacion: GmRutaNavegacion[] = [{ etiqueta: 'Vistas' }, { etiqueta: 'Conciliación SIAT' }];
 
-  readonly periodo = signal('202610');
-  readonly resultado = signal<{ periodo: string; datos: ConciliacionSiatResponse } | null>(null);
+  readonly periodo = signal('');
+  readonly resultado = signal<ConciliacionSiatResponse | null>(null);
+  readonly cargando = signal(false);
+  readonly error = signal<string | null>(null);
 
-  readonly dias = computed(() => {
-    const periodo = this.resultado()?.periodo ?? '';
-    const cantidadDias = new Date(Number(periodo.slice(0, 4)), Number(periodo.slice(4, 6)), 0).getDate() || 31;
-    return Array.from({ length: cantidadDias }, (_, i) => i + 1);
-  });
-
-  readonly total = computed(() => sumar(this.resultado()?.datos.sistemas ?? [], this.dias()));
-  readonly diferencia = computed(() => {
-    const siat = this.resultado()?.datos.siat;
-    return siat ? restar(siat, this.total(), this.dias()) : null;
-  });
+  readonly dias = computed(() => Array.from({ length: this.resultado()?.diasMes ?? 0 }, (_, i) => i + 1));
 
   readonly cantidad = cantidad;
   readonly monto = monto;
 
   consultar(event: Event): void {
     event.preventDefault();
-    this.resultado.set({ periodo: this.periodo(), datos: CONCILIACION_SIAT });
+    const periodo = this.periodo();
+    if (!/^\d{6}$/.test(periodo)) {
+      this.error.set('Elige el periodo.');
+      return;
+    }
+    this.cargando.set(true);
+    this.error.set(null);
+    this.conciliacion.consultar(periodo).subscribe({
+      next: (resultado) => {
+        this.resultado.set(resultado);
+        this.cargando.set(false);
+      },
+      error: (error) => {
+        this.resultado.set(null);
+        const propio = error instanceof Error && !(error instanceof TimeoutError);
+        this.error.set(propio ? error.message : mensajeError(error, 'No se pudo generar la conciliación.'));
+        this.cargando.set(false);
+      },
+    });
+  }
+
+  cantidadDia(fila: ConciliacionFilaSiat, dia: number): number {
+    return fila.dias.find((d) => d.dia === dia)?.cantidad ?? 0;
   }
 }

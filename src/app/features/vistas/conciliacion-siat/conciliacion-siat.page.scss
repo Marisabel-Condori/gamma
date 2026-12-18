@@ -1,15 +1,29 @@
+@use '../../../../styles/responsivo' as *;
+
 .filtros {
-  margin-bottom: 18px;
-  padding: 4px 18px 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
   background: var(--superficie);
   border: 1px solid var(--linea);
   border-radius: var(--radio-xl);
 }
 
-.botones {
-  display: flex;
-  align-self: end;
-  gap: 8px;
+.etiqueta {
+  font-weight: var(--peso-negrita);
+}
+
+gm-fecha {
+  width: 150px;
+}
+
+.aviso {
+  color: var(--tinta-3);
+}
+
+.malo {
+  color: var(--peligro);
 }
 
 .marco {
@@ -68,8 +82,8 @@ tfoot td {
 }
 
 tr.total td {
-  background: #e3f3e6;
-  color: #1f6b35;
+  background: var(--exito-suave);
+  color: var(--exito);
 }
 
 tr.siat td {
@@ -84,4 +98,11 @@ tfoot tr:first-child td {
 tr.diferencias td.diferencia {
   background: var(--peligro);
   color: #fff;
+}
+
+@media (max-width: $movil) {
+  gm-fecha {
+    flex: 1;
+    width: auto;
+  }
 }

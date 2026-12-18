@@ -19,7 +19,7 @@
     }
   },
   "/Gamma": {
-    "target": "https://eapprebalint.entelsn.local",
+    "target": "https://eapprebalint.entelsn.local/Gamma",
     "secure": false,
     "changeOrigin": true,
     "headers": {
